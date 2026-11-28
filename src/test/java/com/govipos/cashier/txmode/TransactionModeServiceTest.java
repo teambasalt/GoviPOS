@@ -2,6 +2,7 @@ package com.govipos.cashier.txmode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.govipos.cashier.db.DatabaseManager;
@@ -12,6 +13,7 @@ import com.govipos.cashier.model.SaleTransaction.TransactionMode;
 import com.govipos.cashier.shell.CashierSessionContext;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,48 +36,64 @@ class TransactionModeServiceTest {
     }
 
     @Test
-    void switchModeAndValidateCashVsCreditEligibility() {
-        CashierSessionContext context = new CashierSessionContext();
-        assertEquals(TransactionMode.CASH, context.getTransactionMode());
+    void v0102CumulativeCreditPurchaseRepaymentProgressAndUpgradeFlow() throws Exception {
+        // 1. New customer registers -> defaults to Bronze tier (5000 LKR available)
+        Customer customer = txModeService.registerCustomer("Kevin Silva", "+94 77 123 4567", "AGR-PIL-842");
+        assertEquals(CreditTier.BRONZE, customer.creditTier());
+        assertEquals(new BigDecimal("5000.00"), customer.availableCredit());
+        assertEquals(0, customer.tierProgressPercent());
 
-        // Anonymous cash sale is permitted without a registered customer
-        assertTrue(txModeService.isTransactionAllowed(TransactionMode.CASH, null, new BigDecimal("7500.00")));
+        // 2. Purchases 2000 LKR on credit -> available drops from 5000 to 3000 LKR
+        customer = txModeService.recordCreditPurchase(customer, new BigDecimal("2000.00"));
+        assertEquals(new BigDecimal("3000.00"), customer.availableCredit());
+        assertEquals(new BigDecimal("2000.00"), customer.repaymentsDue());
 
-        // Credit sale requires a registered non-default customer within available credit
-        txModeService.switchMode(context, TransactionMode.CREDIT);
-        assertEquals(TransactionMode.CREDIT, context.getTransactionMode());
-        assertFalse(txModeService.isTransactionAllowed(TransactionMode.CREDIT, null, new BigDecimal("1000.00")));
+        // 3. Next day repays 2000 LKR -> progress bar fills to 2/5 (40%), showing 3000 more under Bronze
+        customer = txModeService.processRepaymentAndUpgrade(customer, new BigDecimal("2000.00"));
+        assertEquals(CreditTier.BRONZE, customer.creditTier());
+        assertEquals(40, customer.tierProgressPercent());
+        assertEquals(new BigDecimal("3000.00"), customer.remainingToUpgrade());
+        assertEquals(new BigDecimal("0.00"), customer.repaymentsDue());
 
-        Customer bronzeCustomer = new Customer(
-                "CUST-001", "Kevin Silva", "0771234567",
-                CreditTier.BRONZE, new BigDecimal("5000.00"), new BigDecimal("2000.00"),
-                CreditStatus.PAYMENT_DUE
-        );
-        assertTrue(txModeService.isTransactionAllowed(TransactionMode.CREDIT, bronzeCustomer, new BigDecimal("3000.00")));
-        assertFalse(txModeService.isTransactionAllowed(TransactionMode.CREDIT, bronzeCustomer, new BigDecimal("3000.01")));
+        // 4. Wants to purchase 4000 LKR on credit -> blocked because 2000 of 5000 tier limit already used (max 3000 left)
+        assertFalse(txModeService.isTransactionAllowed(TransactionMode.CREDIT, customer, new BigDecimal("4000.00")));
+        assertTrue(txModeService.isTransactionAllowed(TransactionMode.CREDIT, customer, new BigDecimal("3000.00")));
+
+        // 5. Purchases remaining 3000 LKR and repays it (+ 5% fee = 3150.00 LKR) -> upgrades to Silver (10,000 LKR)
+        customer = txModeService.recordCreditPurchase(customer, new BigDecimal("3000.00"));
+        assertEquals(new BigDecimal("150.00"), txModeService.calculateProcessingFee(customer.repaymentsDue()));
+        assertEquals(new BigDecimal("3150.00"), txModeService.calculateRepaymentWithFee(customer.repaymentsDue()));
+
+        customer = txModeService.processRepaymentAndUpgrade(customer, new BigDecimal("3000.00"));
+        assertEquals(CreditTier.SILVER, customer.creditTier());
+        assertEquals(new BigDecimal("10000.00"), customer.creditLimit());
+        assertEquals(new BigDecimal("10000.00"), customer.availableCredit());
+        assertEquals(0, customer.tierProgressPercent());
+        assertEquals(CreditStatus.PAYMENT_COMPLETE, customer.creditStatus());
     }
 
     @Test
-    void fullTierAllowanceRepaymentAppliesFivePercentFeeAndUpgradesBronzeToSilver() throws Exception {
-        Customer bronzeCustomer = new Customer(
-                "CUST-002", "Nimal Perera", "0719876543",
-                CreditTier.BRONZE, new BigDecimal("5000.00"), new BigDecimal("5000.00"),
-                CreditStatus.PAYMENT_DUE
-        );
-        customerCreditDao.saveCustomer(bronzeCustomer);
+    void customerRegisterEditDynamicSearchAndSoftDelete() throws Exception {
+        CashierSessionContext context = new CashierSessionContext();
 
-        // 5000.00 LKR + 5% credit fee = 5250.00 LKR
-        assertEquals(new BigDecimal("5250.00"), txModeService.calculateRepaymentWithFee(new BigDecimal("5000.00")));
+        Customer c1 = txModeService.registerCustomer("Priyantha Jayasuriya", "0771112233", "NIC-1");
+        Customer c2 = txModeService.registerCustomer("Nimal Perera", "0719998877", "NIC-2");
+        context.setSelectedCustomer(c2);
 
-        Customer upgraded = txModeService.processRepaymentAndUpgrade(bronzeCustomer, new BigDecimal("5000.00"));
+        // Edit customer profile
+        Customer editedC1 = txModeService.updateCustomer(c1, "Priyantha J.", "0771112244", "NIC-1B");
+        assertEquals("Priyantha J.", editedC1.name());
 
-        assertEquals(CreditTier.SILVER, upgraded.creditTier());
-        assertEquals(new BigDecimal("10000.00"), upgraded.creditLimit());
-        assertEquals(new BigDecimal("0.00"), upgraded.creditUsed());
-        assertEquals(CreditStatus.PAYMENT_COMPLETE, upgraded.creditStatus());
+        // Dynamic search by name or phone
+        List<Customer> byPhone = txModeService.searchCustomers("077111");
+        assertEquals(1, byPhone.size());
+        assertEquals(editedC1.customerId(), byPhone.get(0).customerId());
 
-        Customer persisted = customerCreditDao.findById("CUST-002").orElseThrow();
-        assertEquals(CreditTier.SILVER, persisted.creditTier());
-        assertEquals(new BigDecimal("10000.00"), persisted.creditLimit());
+        // Soft delete c2 -> removed from active search & clears context selection, but still recoverable in DB
+        assertTrue(txModeService.softDeleteCustomer(context, c2.customerId()));
+        assertNull(context.getSelectedCustomer());
+        assertTrue(customerCreditDao.findById(c2.customerId()).isEmpty());
+        Customer softDeletedRecord = customerCreditDao.findByIdIncludingDeleted(c2.customerId()).orElseThrow();
+        assertTrue(softDeletedRecord.deleted());
     }
 }
