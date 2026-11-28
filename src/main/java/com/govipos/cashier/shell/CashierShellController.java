@@ -19,6 +19,7 @@ public class CashierShellController {
     @FXML private BorderPane rootShell;
     @FXML private Pane topBar;
     @FXML private Pane txModePane;
+    @FXML private Pane customerCreditPane;
     @FXML private Pane schemesPane;
     @FXML private Pane checkoutPane;
     @FXML private Pane paymentPane;
@@ -38,6 +39,9 @@ public class CashierShellController {
             TransactionModeService service = new TransactionModeService(new CustomerCreditDao(new DatabaseManager()));
             controller.init(sessionContext, service);
             setTxModeContent(view);
+            if (customerCreditPane != null) {
+                customerCreditPane.getChildren().setAll(controller.getCustomerCreditRow());
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load TxModeView.fxml", e);
         }
@@ -53,6 +57,12 @@ public class CashierShellController {
 
     public void setTxModeContent(Node node) {
         txModePane.getChildren().setAll(node);
+    }
+
+    public void setCustomerCreditContent(Node node) {
+        if (customerCreditPane != null) {
+            customerCreditPane.getChildren().setAll(node);
+        }
     }
 
     public void setSchemesContent(Node node) {

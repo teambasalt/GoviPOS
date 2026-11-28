@@ -6,8 +6,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -58,6 +61,31 @@ public final class DatabaseManager {
                 if (!trimmed.isEmpty()) {
                     stmt.execute(trimmed);
                 }
+            }
+            ensureCustomerColumns(conn);
+        }
+    }
+
+    private void ensureCustomerColumns(Connection conn) throws SQLException {
+        Set<String> existingCols = new HashSet<>();
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("PRAGMA table_info(customers)")) {
+            while (rs.next()) {
+                existingCols.add(rs.getString("name").toLowerCase());
+            }
+        }
+        try (Statement stmt = conn.createStatement()) {
+            if (!existingCols.contains("reg_no")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN reg_no TEXT DEFAULT ''");
+            }
+            if (!existingCols.contains("repaid_amount")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN repaid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00");
+            }
+            if (!existingCols.contains("is_deleted")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0");
+            }
+            if (!existingCols.contains("created_at")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
             }
         }
     }

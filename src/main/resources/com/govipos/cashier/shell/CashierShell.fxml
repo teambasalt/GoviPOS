@@ -29,19 +29,21 @@
             <padding>
                 <Insets top="16.0" right="8.0" bottom="16.0" left="16.0"/>
             </padding>
-            <StackPane fx:id="txModePane" prefHeight="200.0"
+            <StackPane fx:id="txModePane" prefHeight="210.0"
                        style="-fx-background-color: rgba(6, 78, 59, 0.75); -fx-background-radius: 12;"/>
             <StackPane fx:id="schemesPane" VBox.vgrow="ALWAYS"
                        style="-fx-background-color: rgba(16, 185, 129, 0.25); -fx-background-radius: 12;"/>
         </VBox>
     </left>
 
-    <!-- Center/Right Column: Product Scan + Customer + Checkout Table & Payment Summary -->
+    <!-- Center/Right Column: Side-by-side Customer + Credit Profile Row, Checkout Table & Payment Summary -->
     <center>
         <VBox spacing="16.0">
             <padding>
                 <Insets top="16.0" right="16.0" bottom="16.0" left="8.0"/>
             </padding>
+            <StackPane fx:id="customerCreditPane"
+                       style="-fx-background-color: rgba(6, 78, 59, 0.55); -fx-background-radius: 12; -fx-padding: 12;"/>
             <StackPane fx:id="checkoutPane" VBox.vgrow="ALWAYS"
                        style="-fx-background-color: rgba(255, 255, 255, 0.95); -fx-background-radius: 12;"/>
             <StackPane fx:id="paymentPane" prefHeight="190.0"
