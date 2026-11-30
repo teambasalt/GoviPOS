@@ -1,6 +1,7 @@
 package com.govipos.inventory.shell;
 
 import com.govipos.inventory.db.InventoryDatabaseManager;
+import com.govipos.inventory.model.InventoryAction;
 import java.io.InputStream;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -57,6 +58,12 @@ public class InventoryApp {
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/inventory/shell/InventoryShell.fxml"));
             Parent root = loader.load();
+            InventoryShellController controller = loader.getController();
+            for (String param : getParameters().getRaw()) {
+                if ("--add-item".equalsIgnoreCase(param) || "--add-new-item".equalsIgnoreCase(param)) {
+                    controller.getSessionContext().setCurrentAction(InventoryAction.ADD_NEW_ITEM);
+                }
+            }
 
             Scene scene = new Scene(root, 1366, 768);
             String cssUrl = getClass().getResource("/com/govipos/inventory/shell/inventory.css").toExternalForm();
