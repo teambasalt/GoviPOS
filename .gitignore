@@ -3,3 +3,11 @@ target/
 .idea/
 *.iml
 .vscode/
+
+# Cloud & Database Credentials
+.env
+.env.*
+!.env.example
+db.properties
+*credentials*.json
+*secret*.properties
