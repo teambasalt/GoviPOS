@@ -11,7 +11,7 @@
             style="-fx-background-color: linear-gradient(to bottom right, #065f46, #047857);"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.govipos.cashier.shell.CashierShellController">
+            fx:controller="com.govipos.cashier.presentation.CashierShellController">
 
     <!-- Top Header Bar Placeholder (Branch info, Change Role, Refund, Online status, Sync queue) -->
     <top>

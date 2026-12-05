@@ -11,7 +11,7 @@
       style="-fx-background-color: rgba(6, 78, 59, 0.88); -fx-background-radius: 12;"
       xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.govipos.cashier.txmode.TxModeController">
+      fx:controller="com.govipos.cashier.presentation.TxModeController">
 
     <padding>
         <Insets top="14.0" right="14.0" bottom="14.0" left="14.0"/>
