@@ -61,7 +61,7 @@
                 <version>0.0.8</version>
                 <configuration>
                     <!-- Update this to your shared Login entrypoint once merged -->
-                    <mainClass>com.govipos.cashier.shell.CashierApp</mainClass>
+                    <mainClass>com.govipos.cashier.presentation.CashierApp</mainClass>
                 </configuration>
             </plugin>
         </plugins>

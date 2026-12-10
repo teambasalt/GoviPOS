@@ -1,0 +1,12 @@
+package com.govipos.inventory.domain.model;
+
+/**
+ * Primary navigation section selected by the Inventory Officer.
+ */
+public enum InventoryAction {
+    DASHBOARD,
+    ADD_GRN,
+    ADD_NEW_SUPPLIER,
+    DISPOSAL,
+    LOW_COUNT
+}
