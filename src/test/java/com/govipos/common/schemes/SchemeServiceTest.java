@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.govipos.cashier.db.DatabaseManager;
-import com.govipos.cashier.model.CartItem;
-import com.govipos.cashier.model.Product;
-import com.govipos.cashier.model.Scheme;
-import com.govipos.cashier.model.Scheme.SchemeType;
+import com.govipos.cashier.domain.model.CartItem;
+import com.govipos.cashier.domain.model.Product;
+import com.govipos.cashier.domain.model.Scheme;
+import com.govipos.cashier.domain.model.Scheme.SchemeType;
+import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;

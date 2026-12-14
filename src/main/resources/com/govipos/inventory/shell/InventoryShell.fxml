@@ -10,7 +10,7 @@
             styleClass="root-pane"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.govipos.inventory.shell.InventoryShellController">
+            fx:controller="com.govipos.inventory.presentation.InventoryShellController">
 
     <!-- Top Header Bar Slot -->
     <top>

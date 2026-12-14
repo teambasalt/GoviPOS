@@ -1,7 +1,7 @@
 package com.govipos.branch;
 
-import com.govipos.cashier.model.Scheme;
-import com.govipos.cashier.model.Scheme.SchemeType;
+import com.govipos.cashier.domain.model.Scheme;
+import com.govipos.cashier.domain.model.Scheme.SchemeType;
 import com.govipos.common.schemes.SchemeService;
 import java.sql.SQLException;
 import java.time.LocalDate;

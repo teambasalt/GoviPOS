@@ -1,8 +1,8 @@
 package com.govipos.common.schemes;
 
-import com.govipos.cashier.db.DatabaseManager;
-import com.govipos.cashier.model.Scheme;
-import com.govipos.cashier.model.Scheme.SchemeType;
+import com.govipos.cashier.domain.model.Scheme;
+import com.govipos.cashier.domain.model.Scheme.SchemeType;
+import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

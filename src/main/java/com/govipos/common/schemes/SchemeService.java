@@ -1,9 +1,9 @@
 package com.govipos.common.schemes;
 
-import com.govipos.cashier.model.CartItem;
-import com.govipos.cashier.model.Product;
-import com.govipos.cashier.model.Scheme;
-import com.govipos.cashier.model.Scheme.SchemeType;
+import com.govipos.cashier.domain.model.CartItem;
+import com.govipos.cashier.domain.model.Product;
+import com.govipos.cashier.domain.model.Scheme;
+import com.govipos.cashier.domain.model.Scheme.SchemeType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;

@@ -1,6 +1,6 @@
 package com.govipos.branch;
 
-import com.govipos.cashier.db.DatabaseManager;
+import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

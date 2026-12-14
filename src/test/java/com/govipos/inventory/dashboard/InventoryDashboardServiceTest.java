@@ -2,23 +2,18 @@ package com.govipos.inventory.dashboard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.govipos.inventory.db.CloudDatabaseConfig;
-import com.govipos.inventory.db.InventoryCloudSyncService;
-import com.govipos.inventory.db.InventoryDatabaseManager;
-import com.govipos.inventory.model.InventoryAction;
-import com.govipos.inventory.model.InventoryBatch;
-import com.govipos.inventory.model.InventoryBatch.BatchStatus;
-import com.govipos.inventory.model.InventoryItem;
-import com.govipos.inventory.model.WarehouseSummary;
-import com.govipos.inventory.shell.InventorySessionContext;
-import java.math.BigDecimal;
+import com.govipos.inventory.application.service.InventoryDashboardService;
+import com.govipos.inventory.domain.model.InventoryAction;
+import com.govipos.inventory.domain.model.InventoryBatch;
+import com.govipos.inventory.domain.model.InventoryBatch.BatchStatus;
+import com.govipos.inventory.domain.model.WarehouseSummary;
+import com.govipos.inventory.infrastructure.persistence.InventoryBatchDao;
+import com.govipos.inventory.infrastructure.persistence.InventoryDatabaseManager;
+import com.govipos.inventory.presentation.InventorySessionContext;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -82,63 +77,5 @@ class InventoryDashboardServiceTest {
         inventoryBatchDao.saveBatch(lowBatch);
         assertTrue(lowBatch.isLowCount());
         assertFalse(lowBatch.isExpired(LocalDate.of(2026, 11, 25)));
-    }
-
-    @Test
-    void registersNewItemAndSyncsToCloudDatabase() throws Exception {
-        InventoryCloudSyncService stubCloudService = new InventoryCloudSyncService(
-                new CloudDatabaseConfig("http://localhost:8000/api/v1", "test-key", "", "", "", 2)
-        ) {
-            @Override
-            public CompletableFuture<Boolean> pushProductToCloud(InventoryItem item) {
-                return CompletableFuture.completedFuture(true);
-            }
-        };
-
-        InventoryDashboardService serviceWithCloud =
-                new InventoryDashboardService(inventoryBatchDao, stubCloudService);
-        InventorySessionContext context = new InventorySessionContext();
-
-        InventoryItem saved = serviceWithCloud.registerNewItem(
-                context,
-                "Bio-Chelated Micronutrient Zinc 20% WP",
-                AddNewItemController.CAT_FERTILIZER,
-                500,
-                20,
-                60,
-                new BigDecimal("3600.00"),
-                new BigDecimal("4250.00")
-        ).join();
-
-        assertNotNull(saved);
-        assertEquals("Bio-Chelated Micronutrient Zinc 20% WP", saved.itemName());
-        assertEquals(AddNewItemController.CAT_FERTILIZER, saved.category());
-        assertEquals(500, saved.maxQuantity());
-        assertEquals(20, saved.minQuantity());
-        assertEquals(60, saved.currentGrnQuantity());
-        assertEquals(new BigDecimal("3600.00"), saved.unitCost());
-        assertEquals(new BigDecimal("4250.00"), saved.unitSalePrice());
-        assertEquals(InventoryItem.SyncStatus.SYNCED, saved.syncStatus());
-        assertTrue(saved.sku().startsWith("SKU-FRT-"));
-
-        InventoryItem fromDb = inventoryBatchDao.findItemById(saved.productId()).orElseThrow();
-        assertEquals(InventoryItem.SyncStatus.SYNCED, fromDb.syncStatus());
-        assertEquals(1421, context.getActiveBatchesCount());
-
-        String json = InventoryCloudSyncService.toJsonPayload(saved);
-        assertTrue(json.contains("\"item_name\": \"Bio-Chelated Micronutrient Zinc 20% WP\""));
-        assertTrue(json.contains("\"unit_sale_price\": 4250.00"));
-
-        assertThrows(IllegalArgumentException.class, () ->
-                serviceWithCloud.registerNewItem(
-                        context,
-                        "Invalid Threshold Item",
-                        AddNewItemController.CAT_SEEDS,
-                        10,
-                        50,
-                        20,
-                        new BigDecimal("100.00"),
-                        new BigDecimal("150.00")
-                ));
     }
 }

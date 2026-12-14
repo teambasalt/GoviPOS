@@ -1,6 +1,6 @@
 package com.govipos.branch;
 
-import com.govipos.cashier.db.DatabaseManager;
+import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
 import com.govipos.common.schemes.SchemeDao;
 import com.govipos.common.schemes.SchemeService;
 import javafx.fxml.FXML;
