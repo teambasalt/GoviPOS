@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 
 /**
  * Offline-first SQLite / SQLCipher connection manager and schema migration runner.
+ * Shared across Branch Manager and Cashier local modules.
  */
 public final class DatabaseManager {
 
@@ -63,30 +64,94 @@ public final class DatabaseManager {
                 }
             }
             ensureCustomerColumns(conn);
+            ensureSchemeColumns(conn);
+            ensureProductColumns(conn);
         }
     }
 
     private void ensureCustomerColumns(Connection conn) throws SQLException {
+        Set<String> cols = getExistingColumns(conn, "customers");
+        try (Statement stmt = conn.createStatement()) {
+            if (!cols.contains("reg_no")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN reg_no TEXT DEFAULT ''");
+            }
+            if (!cols.contains("repaid_amount")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN repaid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00");
+            }
+            if (!cols.contains("is_deleted")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0");
+            }
+            if (!cols.contains("branch_id")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN branch_id TEXT NOT NULL DEFAULT 'BR-PIL-01'");
+            }
+            if (!cols.contains("sync_status")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'PENDING'");
+            }
+            if (!cols.contains("created_at")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
+            }
+            if (!cols.contains("updated_at")) {
+                stmt.execute("ALTER TABLE customers ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
+            }
+        }
+    }
+
+    private void ensureSchemeColumns(Connection conn) throws SQLException {
+        Set<String> cols = getExistingColumns(conn, "schemes");
+        try (Statement stmt = conn.createStatement()) {
+            if (!cols.contains("scheme_type")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN scheme_type TEXT NOT NULL DEFAULT 'CONTROLLED_PRICE'");
+            }
+            if (!cols.contains("scheme_value")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN scheme_value NUMERIC(12, 2) NOT NULL DEFAULT 0.00");
+            }
+            if (!cols.contains("applicable_to")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN applicable_to TEXT NOT NULL DEFAULT 'Fertilizers'");
+            }
+            if (!cols.contains("is_deleted")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0");
+            }
+            if (!cols.contains("branch_id")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN branch_id TEXT NOT NULL DEFAULT 'BR-PIL-01'");
+            }
+            if (!cols.contains("sync_status")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'PENDING'");
+            }
+            if (!cols.contains("created_at")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
+            }
+            if (!cols.contains("updated_at")) {
+                stmt.execute("ALTER TABLE schemes ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
+            }
+        }
+    }
+
+    private void ensureProductColumns(Connection conn) throws SQLException {
+        Set<String> cols = getExistingColumns(conn, "products");
+        try (Statement stmt = conn.createStatement()) {
+            if (!cols.contains("category")) {
+                stmt.execute("ALTER TABLE products ADD COLUMN category TEXT NOT NULL DEFAULT 'Fertilizers'");
+            }
+            if (!cols.contains("branch_id")) {
+                stmt.execute("ALTER TABLE products ADD COLUMN branch_id TEXT NOT NULL DEFAULT 'BR-PIL-01'");
+            }
+            if (!cols.contains("sync_status")) {
+                stmt.execute("ALTER TABLE products ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'PENDING'");
+            }
+            if (!cols.contains("updated_at")) {
+                stmt.execute("ALTER TABLE products ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
+            }
+        }
+    }
+
+    private Set<String> getExistingColumns(Connection conn, String tableName) throws SQLException {
         Set<String> existingCols = new HashSet<>();
         try (Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("PRAGMA table_info(customers)")) {
+             ResultSet rs = stmt.executeQuery("PRAGMA table_info(" + tableName + ")")) {
             while (rs.next()) {
                 existingCols.add(rs.getString("name").toLowerCase());
             }
         }
-        try (Statement stmt = conn.createStatement()) {
-            if (!existingCols.contains("reg_no")) {
-                stmt.execute("ALTER TABLE customers ADD COLUMN reg_no TEXT DEFAULT ''");
-            }
-            if (!existingCols.contains("repaid_amount")) {
-                stmt.execute("ALTER TABLE customers ADD COLUMN repaid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00");
-            }
-            if (!existingCols.contains("is_deleted")) {
-                stmt.execute("ALTER TABLE customers ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0");
-            }
-            if (!existingCols.contains("created_at")) {
-                stmt.execute("ALTER TABLE customers ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
-            }
-        }
+        return existingCols;
     }
 }
