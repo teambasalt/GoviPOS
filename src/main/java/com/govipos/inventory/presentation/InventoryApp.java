@@ -1,6 +1,6 @@
 package com.govipos.inventory.presentation;
 
-import com.govipos.inventory.infrastructure.persistence.InventoryDatabaseManager;
+import com.govipos.inventory.domain.model.InventoryAction;
 import java.io.InputStream;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -52,15 +52,18 @@ public class InventoryApp {
         public void start(Stage primaryStage) throws Exception {
             loadBundledFonts();
 
-            InventoryDatabaseManager dbManager = new InventoryDatabaseManager();
-            dbManager.runMigrations();
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/inventory/shell/InventoryShell.fxml"));
             Parent root = loader.load();
+            InventoryShellController controller = loader.getController();
+            for (String param : getParameters().getRaw()) {
+                if ("--add-supplier".equalsIgnoreCase(param) || "--add-new-supplier".equalsIgnoreCase(param)) {
+                    controller.getSessionContext().setCurrentAction(InventoryAction.ADD_NEW_SUPPLIER);
+                }
+            }
 
             Scene scene = new Scene(root, 1366, 768);
-            String cssUrl = getClass().getResource("/com/govipos/inventory/shell/inventory.css").toExternalForm();
-            scene.getStylesheets().add(cssUrl);
+            scene.getStylesheets().add(getClass().getResource("/Styles/theme.css").toExternalForm());
+            scene.getStylesheets().add(getClass().getResource("/Styles/inventory.css").toExternalForm());
 
             primaryStage.setTitle("GoviPOS - Inventory Manager Dashboard");
             primaryStage.setScene(scene);

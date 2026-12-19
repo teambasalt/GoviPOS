@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox fx:id="addSupplierRoot"
+      alignment="CENTER"
+      spacing="20.0"
+      fillWidth="true"
+      prefWidth="900.0"
+      maxWidth="900.0"
+      styleClass="supplier-canvas"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.inventory.presentation.AddNewSupplierController">
+
+    <!-- 1. Title Card (Matches Reference: Dark Green Banner) -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="80.0" prefHeight="80.0" maxHeight="80.0"
+          spacing="16.0"
+          styleClass="supplier-title-card">
+        <padding>
+            <Insets left="28.0" right="28.0"/>
+        </padding>
+        <Label text="Add New Agricultural Supplier" styleClass="supplier-title-label"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statusToastLabel"
+               text=""
+               visible="false"
+               managed="false"
+               wrapText="true"
+               maxWidth="360.0"
+               styleClass="supplier-status-toast"/>
+    </HBox>
+
+    <!-- 2. Core Form Container (Strict 3-Field Scope) -->
+    <VBox spacing="22.0" styleClass="supplier-form-card">
+        <padding>
+            <Insets top="28.0" right="32.0" bottom="30.0" left="32.0"/>
+        </padding>
+
+        <!-- Section 1: Supplier Name -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M4 21V7l8-4 8 4v14h-6v-5h-4v5H4zm4-11h2V8H8v2zm6 0h2V8h-2v2zm-6 4h2v-2H8v2zm6 0h2v-2h-2v2z"/>
+                <Label text="1. SUPPLIER IDENTIFICATION" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <VBox spacing="6.0">
+                <Label text="Supplier Name *" labelFor="$supplierNameField" styleClass="supplier-field-label"/>
+                <HBox fx:id="nameInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                      minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                      styleClass="supplier-input-box">
+                    <SVGPath fill="#6b7280"
+                             scaleX="0.78" scaleY="0.78"
+                             content="M4 21V7l8-4 8 4v14h-6v-5h-4v5H4zm4-11h2V8H8v2zm6 0h2V8h-2v2zm-6 4h2v-2H8v2zm6 0h2v-2h-2v2z"/>
+                    <TextField fx:id="supplierNameField"
+                               promptText="e.g., enter name"
+                               HBox.hgrow="ALWAYS"
+                               accessibleText="Supplier Name"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+                <Label fx:id="nameErrorLabel"
+                       text=""
+                       visible="false"
+                       managed="false"
+                       styleClass="supplier-error-label"/>
+            </VBox>
+        </VBox>
+
+        <Separator styleClass="supplier-divider"/>
+
+        <!-- Section 2: Supplier Address -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M12 3L4 9v12h5v-7h6v7h5V9l-8-6zm6 16h-1v-7H7v7H6v-9l6-4.5L18 10v9z"/>
+                <Label text="2. SUPPLIER ADDRESS" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <VBox spacing="6.0">
+                <Label text="Supplier Address *" labelFor="$supplierAddressField" styleClass="supplier-field-label"/>
+                <HBox fx:id="addressInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                      minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                      styleClass="supplier-input-box">
+                    <SVGPath fill="#6b7280"
+                             scaleX="0.78" scaleY="0.78"
+                             content="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+                    <TextField fx:id="supplierAddressField"
+                               promptText="e.g., enter address"
+                               HBox.hgrow="ALWAYS"
+                               accessibleText="Supplier Address"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+                <Label fx:id="addressErrorLabel"
+                       text=""
+                       visible="false"
+                       managed="false"
+                       styleClass="supplier-error-label"/>
+            </VBox>
+        </VBox>
+
+        <Separator styleClass="supplier-divider"/>
+
+        <!-- Section 3: Contact Number -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+                <Label text="3. CONTACT DETAILS" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <VBox spacing="6.0">
+                <Label text="Contact Number *" labelFor="$contactNumberField" styleClass="supplier-field-label"/>
+                <HBox fx:id="contactInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                      minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                      styleClass="supplier-input-box">
+                    <SVGPath fill="#6b7280"
+                             scaleX="0.78" scaleY="0.78"
+                             content="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+                    <TextField fx:id="contactNumberField"
+                               promptText="+xx xx xx xxxxx"
+                               HBox.hgrow="ALWAYS"
+                               accessibleText="Contact Number"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+                <Label fx:id="contactErrorLabel"
+                       text=""
+                       visible="false"
+                       managed="false"
+                       styleClass="supplier-error-label"/>
+            </VBox>
+        </VBox>
+    </VBox>
+
+    <!-- 3. Footer Action Bar -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="72.0" prefHeight="72.0" maxHeight="72.0"
+          spacing="16.0"
+          styleClass="supplier-footer-bar">
+        <padding>
+            <Insets left="24.0" right="24.0"/>
+        </padding>
+
+        <Button fx:id="cancelBtn"
+                text="✕  Cancel &amp; Return"
+                minHeight="42.0" prefHeight="42.0"
+                onAction="#onCancelAndReturn"
+                styleClass="supplier-cancel-btn"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="addSupplierBtn"
+                text="✓   Add Supplier"
+                minWidth="210.0" prefWidth="230.0"
+                minHeight="42.0" prefHeight="42.0"
+                onAction="#onAddSupplier"
+                styleClass="supplier-submit-btn"/>
+    </HBox>
+
+</VBox>

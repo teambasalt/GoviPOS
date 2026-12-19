@@ -1,0 +1,532 @@
+/* ==========================================================================
+   GoviPOS Cashier Dashboard Stylesheet
+   Uses color variables defined in /Styles/theme.css
+   ========================================================================== */
+
+/* ---------- Cashier Shell Layout (CashierShell.fxml) ---------- */
+.cashier-root-shell {
+    -fx-background-color: linear-gradient(to bottom right, -govi-green-shade, -govi-green-emerald);
+}
+
+.cashier-top-bar {
+    -fx-background-color: -govi-green-bar;
+    -fx-border-color: -govi-green-mint;
+    -fx-border-width: 0 0 2 0;
+}
+
+.cashier-tx-mode-pane {
+    -fx-background-color: rgba(6, 78, 59, 0.75);
+    -fx-background-radius: 12;
+}
+
+.cashier-schemes-pane {
+    -fx-background-color: rgba(16, 185, 129, 0.25);
+    -fx-background-radius: 12;
+}
+
+.cashier-customer-credit-pane {
+    -fx-background-color: rgba(6, 78, 59, 0.55);
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+}
+
+.cashier-checkout-pane {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 12;
+}
+
+.cashier-payment-pane {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 12;
+}
+
+/* ---------- Transaction Mode Selector (TxModeView.fxml) ---------- */
+.tx-mode-container {
+    -fx-background-color: rgba(6, 78, 59, 0.88);
+    -fx-background-radius: 12;
+}
+
+.tx-notification-strip {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-border-color: -govi-green-mint;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10;
+}
+
+.tx-notification-label {
+    -fx-text-fill: -govi-green-shade;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.tx-notification-close-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -govi-green-shade;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4;
+    -fx-cursor: hand;
+}
+
+.tx-section-label {
+    -fx-text-fill: -govi-green-mint-pale;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.tx-mode-card {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-padding: 12 14;
+    -fx-cursor: hand;
+}
+
+.tx-mode-card-active {
+    -fx-background-color: -govi-green-pine;
+    -fx-border-color: -govi-green-accent;
+}
+
+.tx-mode-card-inactive {
+    -fx-background-color: -govi-white;
+    -fx-border-color: transparent;
+}
+
+.tx-mode-icon-box {
+    -fx-background-color: rgba(16, 185, 129, 0.2);
+    -fx-background-radius: 8;
+}
+
+.tx-mode-icon {
+    -fx-font-size: 16px;
+}
+
+.tx-mode-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.tx-mode-title-active {
+    -fx-text-fill: -govi-white;
+}
+
+.tx-mode-title-inactive {
+    -fx-text-fill: -govi-green-teal;
+}
+
+.tx-mode-subtitle {
+    -fx-font-size: 11px;
+}
+
+.tx-mode-subtitle-active {
+    -fx-text-fill: -govi-green-mint-soft;
+}
+
+.tx-mode-subtitle-inactive {
+    -fx-text-fill: -govi-green-emerald;
+}
+
+.tx-mode-tick-badge {
+    -fx-background-color: -govi-green-accent;
+    -fx-background-radius: 12;
+}
+
+.tx-mode-tick-text {
+    -fx-text-fill: -govi-white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Customer Profile Card (TxModeController) ---------- */
+.customer-profile-card {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 10;
+    -fx-padding: 12 14;
+}
+
+.customer-search-btn {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-text-fill: -govi-green-shade;
+    -fx-background-radius: 19;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.customer-text-box {
+    -fx-cursor: hand;
+}
+
+.customer-header-label {
+    -fx-text-fill: -govi-text-muted;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.customer-name-label {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.customer-add-btn {
+    -fx-background-color: -govi-green-bg-soft;
+    -fx-border-color: -govi-green-mint-soft;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+/* ---------- Credit Profile Card (TxModeController) ---------- */
+.credit-profile-card {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 10;
+    -fx-border-color: -govi-green-mint-soft;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 10 14;
+}
+
+.credit-tier-badge {
+    -fx-background-color: -govi-amber-bg;
+    -fx-border-color: -govi-amber-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -govi-amber-text;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8;
+}
+
+.credit-profile-title {
+    -fx-text-fill: -govi-text-heading;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.credit-avail-caption {
+    -fx-text-fill: -govi-text-muted;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.credit-avail-value {
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.credit-repaid-summary {
+    -fx-text-fill: -govi-text-secondary;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.credit-progress-percent {
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.credit-progress-container {
+    -fx-cursor: hand;
+}
+
+.credit-progress-bar {
+    -fx-accent: -govi-green-accent;
+}
+
+.credit-progress-bar-label {
+    -fx-text-fill: -govi-green-teal;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.credit-pay-upgrade-btn {
+    -fx-background-color: -govi-green-bg-ultra;
+    -fx-text-fill: -govi-green-emerald;
+    -fx-underline: true;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 4 8;
+    -fx-cursor: hand;
+}
+
+/* ---------- Customer Search Dropdown Popup (TxModeController) ---------- */
+.customer-search-popup {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 12, 0, 0, 4);
+}
+
+.customer-search-input {
+    -fx-background-color: -govi-surface-light;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 10;
+    -fx-font-size: 12px;
+}
+
+.customer-default-btn {
+    -fx-background-color: -govi-surface-muted;
+    -fx-text-fill: -govi-text-body;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10;
+    -fx-cursor: hand;
+}
+
+.customer-list-view {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 6;
+}
+
+.customer-list-item-label {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.customer-list-edit-btn {
+    -fx-background-color: -govi-blue-bg;
+    -fx-text-fill: -govi-blue-text;
+    -fx-font-size: 11px;
+    -fx-padding: 2 6;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.customer-list-delete-btn {
+    -fx-background-color: -govi-danger-bg;
+    -fx-text-fill: -govi-danger-text;
+    -fx-font-size: 11px;
+    -fx-padding: 2 6;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+/* ---------- Register / Edit Customer Modal (TxModeController) ---------- */
+.cashier-modal-root {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 12;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+}
+
+.cashier-modal-header {
+    -fx-background-color: -govi-green-shade;
+    -fx-padding: 16 20;
+    -fx-background-radius: 11 11 0 0;
+}
+
+.cashier-modal-title {
+    -fx-text-fill: -govi-white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.cashier-modal-subtitle {
+    -fx-text-fill: -govi-green-mint-pale;
+    -fx-font-size: 11px;
+}
+
+.cashier-modal-close-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -govi-white;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.cashier-form-label {
+    -fx-text-fill: -govi-text-heading;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.cashier-form-input {
+    -fx-padding: 10;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.cashier-form-input-primary {
+    -fx-padding: 10;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.cashier-form-error {
+    -fx-text-fill: -govi-danger;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.cashier-btn-cancel {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 18;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.cashier-btn-primary {
+    -fx-background-color: -govi-green-shade;
+    -fx-text-fill: -govi-white;
+    -fx-background-radius: 6;
+    -fx-padding: 10 18;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+/* ---------- Delete Confirmation Modal (TxModeController) ---------- */
+.cashier-delete-modal {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 12;
+    -fx-border-color: -govi-danger;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+}
+
+.cashier-delete-msg {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.cashier-btn-no {
+    -fx-background-color: -govi-surface-muted;
+    -fx-text-fill: -govi-text-heading;
+    -fx-padding: 8 18;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.cashier-btn-danger {
+    -fx-background-color: -govi-danger;
+    -fx-text-fill: -govi-white;
+    -fx-padding: 8 18;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+/* ---------- Customer Credit Repayment Modal (TxModeController) ---------- */
+.repay-customer-card {
+    -fx-background-color: -govi-surface-light;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+.repay-customer-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.repay-id-badge {
+    -fx-background-color: -govi-border-gray;
+    -fx-text-fill: -govi-text-body;
+    -fx-font-size: 11px;
+    -fx-padding: 2 8;
+    -fx-background-radius: 4;
+}
+
+.repay-tier-pill {
+    -fx-background-color: -govi-amber-bg;
+    -fx-border-color: -govi-amber-border;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-text-fill: -govi-amber-text;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+
+.repay-progress-card {
+    -fx-background-color: -govi-green-bg-soft;
+    -fx-border-color: -govi-green-mint-soft;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+.repay-progress-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-green-teal;
+}
+
+.repay-progress-value {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-green-emerald;
+}
+
+.repay-fee-card {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14;
+}
+
+.repay-row-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-secondary;
+}
+
+.repay-row-label-highlight {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.repay-row-value {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.repay-row-value-highlight {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-green-emerald;
+}
+
+.repay-radio-active {
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.repay-radio {
+    -fx-font-weight: bold;
+    -fx-text-fill: -govi-text-heading;
+}
+
+.repay-proceed-btn {
+    -fx-background-color: -govi-green-shade;
+    -fx-text-fill: -govi-white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 20;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
