@@ -9,30 +9,18 @@ import com.govipos.inventory.domain.model.InventoryAction;
 import com.govipos.inventory.domain.model.InventoryBatch;
 import com.govipos.inventory.domain.model.InventoryBatch.BatchStatus;
 import com.govipos.inventory.domain.model.WarehouseSummary;
-import com.govipos.inventory.infrastructure.persistence.InventoryBatchDao;
-import com.govipos.inventory.infrastructure.persistence.InventoryDatabaseManager;
 import com.govipos.inventory.presentation.InventorySessionContext;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class InventoryDashboardServiceTest {
 
-    @TempDir
-    Path tempDir;
-
-    private InventoryBatchDao inventoryBatchDao;
     private InventoryDashboardService dashboardService;
 
     @BeforeEach
-    void setUp() throws Exception {
-        String dbUrl = "jdbc:sqlite:" + tempDir.resolve("test_inventory.db");
-        InventoryDatabaseManager dbManager = new InventoryDatabaseManager(dbUrl, null);
-        dbManager.runMigrations();
-        inventoryBatchDao = new InventoryBatchDao(dbManager);
-        dashboardService = new InventoryDashboardService(inventoryBatchDao);
+    void setUp() {
+        dashboardService = new InventoryDashboardService();
     }
 
     @Test
@@ -74,7 +62,6 @@ class InventoryDashboardServiceTest {
                 "BATCH-101", "PROD-01", "Urea Fertilizer 50kg",
                 4, 10, LocalDate.of(2027, 5, 1), BatchStatus.ACTIVE
         );
-        inventoryBatchDao.saveBatch(lowBatch);
         assertTrue(lowBatch.isLowCount());
         assertFalse(lowBatch.isExpired(LocalDate.of(2026, 11, 25)));
     }

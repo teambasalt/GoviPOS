@@ -46,14 +46,6 @@ public class TxModeController {
 
     public static final String DEFAULT_CUSTOMER_TEXT = "Customer name : Select customer";
 
-    private static final String ACTIVE_CARD_STYLE =
-            "-fx-background-color: #022c22; -fx-background-radius: 10; -fx-border-color: #10b981; "
-            + "-fx-border-radius: 10; -fx-border-width: 1.5; -fx-padding: 12 14; -fx-cursor: hand;";
-
-    private static final String INACTIVE_CARD_STYLE =
-            "-fx-background-color: #ffffff; -fx-background-radius: 10; -fx-border-color: transparent; "
-            + "-fx-border-radius: 10; -fx-border-width: 1.5; -fx-padding: 12 14; -fx-cursor: hand;";
-
     @FXML private HBox notificationStrip;
     @FXML private Label notificationLabel;
 
@@ -137,28 +129,28 @@ public class TxModeController {
         customerProfileCard.setMinHeight(122.0);
         customerProfileCard.setPrefHeight(122.0);
         customerProfileCard.setMaxHeight(122.0);
-        customerProfileCard.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 10; -fx-padding: 12 14;");
+        customerProfileCard.getStyleClass().add("customer-profile-card");
 
         Button searchBtn = new Button("🔍");
         searchBtn.setPrefSize(38.0, 38.0);
-        searchBtn.setStyle("-fx-background-color: #d1fae5; -fx-text-fill: #065f46; -fx-background-radius: 19; -fx-font-size: 14px; -fx-cursor: hand;");
+        searchBtn.getStyleClass().add("customer-search-btn");
         searchBtn.setOnAction(e -> toggleSearchPopup());
 
         VBox custTextBox = new VBox(3.0);
         custTextBox.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(custTextBox, Priority.ALWAYS);
-        custTextBox.setStyle("-fx-cursor: hand;");
+        custTextBox.getStyleClass().add("customer-text-box");
         custTextBox.setOnMouseClicked(e -> toggleSearchPopup());
 
         Label custHeaderLbl = new Label("CUSTOMER PROFILE");
-        custHeaderLbl.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 10px; -fx-font-weight: bold;");
-        customerNameLabel.setStyle("-fx-text-fill: #111827; -fx-font-size: 13px; -fx-font-weight: bold;");
+        custHeaderLbl.getStyleClass().add("customer-header-label");
+        customerNameLabel.getStyleClass().add("customer-name-label");
         customerNameLabel.setWrapText(true);
         custTextBox.getChildren().addAll(custHeaderLbl, customerNameLabel);
 
         Button addBtn = new Button("+");
         addBtn.setPrefSize(36.0, 36.0);
-        addBtn.setStyle("-fx-background-color: #ecfdf5; -fx-border-color: #6ee7b7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #047857; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand;");
+        addBtn.getStyleClass().add("customer-add-btn");
         addBtn.setOnAction(e -> openCustomerFormModal(null));
 
         customerProfileCard.getChildren().addAll(searchBtn, custTextBox, addBtn);
@@ -169,15 +161,15 @@ public class TxModeController {
         creditProfileCard.setMaxHeight(122.0);
         creditProfileCard.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(creditProfileCard, Priority.ALWAYS);
-        creditProfileCard.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 10; -fx-border-color: #6ee7b7; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-padding: 10 14;");
+        creditProfileCard.getStyleClass().add("credit-profile-card");
 
         // Top row of Credit Profile: Tier Pill + "Credit Profile" + Right side "Avail. Credit" & "Rs. X,XXX.XX"
         HBox topCreditRow = new HBox(10.0);
         topCreditRow.setAlignment(Pos.CENTER_LEFT);
 
-        creditTierBadge.setStyle("-fx-background-color: #fef3c7; -fx-border-color: #f59e0b; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: #92400e; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3 8;");
+        creditTierBadge.getStyleClass().add("credit-tier-badge");
         Label creditTitle = new Label("Credit Profile");
-        creditTitle.setStyle("-fx-text-fill: #1f2937; -fx-font-size: 13px; -fx-font-weight: bold;");
+        creditTitle.getStyleClass().add("credit-profile-title");
 
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
@@ -185,8 +177,8 @@ public class TxModeController {
         VBox availBox = new VBox(1.0);
         availBox.setAlignment(Pos.CENTER_RIGHT);
         Label availCaption = new Label("Available");
-        availCaption.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 10px; -fx-font-weight: bold;");
-        availCreditLabel.setStyle("-fx-text-fill: #047857; -fx-font-size: 15px; -fx-font-weight: bold;");
+        availCaption.getStyleClass().add("credit-avail-caption");
+        availCreditLabel.getStyleClass().add("credit-avail-value");
         availBox.getChildren().addAll(availCaption, availCreditLabel);
 
         topCreditRow.getChildren().addAll(creditTierBadge, creditTitle, topSpacer, availBox);
@@ -194,27 +186,27 @@ public class TxModeController {
         // Middle row: "Repayed: Rs. 2,000 / Rs. 5,000 to Silver Tier" + "40% Completed >"
         HBox midCreditRow = new HBox(8.0);
         midCreditRow.setAlignment(Pos.CENTER_LEFT);
-        repaidSummaryLabel.setStyle("-fx-text-fill: #4b5563; -fx-font-size: 11px; -fx-font-weight: bold;");
+        repaidSummaryLabel.getStyleClass().add("credit-repaid-summary");
         Region midSpacer = new Region();
         HBox.setHgrow(midSpacer, Priority.ALWAYS);
-        progressPercentLabel.setStyle("-fx-text-fill: #047857; -fx-font-size: 11px; -fx-font-weight: bold; -fx-cursor: hand;");
+        progressPercentLabel.getStyleClass().add("credit-progress-percent");
         progressPercentLabel.setOnMouseClicked(e -> onOpenRepaymentModal());
         midCreditRow.getChildren().addAll(repaidSummaryLabel, midSpacer, progressPercentLabel);
 
         // Clickable Progress Bar displaying current tier name & remaining amount to upgrade
         StackPane barContainer = new StackPane();
-        barContainer.setStyle("-fx-cursor: hand;");
+        barContainer.getStyleClass().add("credit-progress-container");
         barContainer.setOnMouseClicked(e -> onOpenRepaymentModal());
         tierProgressBar.setMaxWidth(Double.MAX_VALUE);
         tierProgressBar.setPrefHeight(16.0);
-        tierProgressBar.setStyle("-fx-accent: #10b981;");
-        progressBarTierLabel.setStyle("-fx-text-fill: #064e3b; -fx-font-size: 10px; -fx-font-weight: bold;");
+        tierProgressBar.getStyleClass().add("credit-progress-bar");
+        progressBarTierLabel.getStyleClass().add("credit-progress-bar-label");
         barContainer.getChildren().addAll(tierProgressBar, progressBarTierLabel);
 
         Button payUpgradeLink = new Button("Pay Repayment & Upgrade Tier");
         payUpgradeLink.setMaxWidth(Double.MAX_VALUE);
         payUpgradeLink.setAlignment(Pos.CENTER_LEFT);
-        payUpgradeLink.setStyle("-fx-background-color: #f0fdf4; -fx-text-fill: #047857; -fx-underline: true; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 4 8; -fx-cursor: hand;");
+        payUpgradeLink.getStyleClass().add("credit-pay-upgrade-btn");
         payUpgradeLink.setOnAction(e -> onOpenRepaymentModal());
 
         creditProfileCard.getChildren().addAll(topCreditRow, midCreditRow, barContainer, payUpgradeLink);
@@ -227,17 +219,15 @@ public class TxModeController {
 
         VBox dropdownBox = new VBox(6.0);
         dropdownBox.setPrefWidth(460.0);
-        dropdownBox.setStyle("-fx-background-color: #ffffff; -fx-border-color: #047857; -fx-border-width: 1.5; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 12, 0, 0, 4);");
+        dropdownBox.getStyleClass().add("customer-search-popup");
 
         customerSearchField.setPromptText("Search by customer name or phone...");
-        customerSearchField.setStyle("-fx-background-color: #f9fafb; -fx-border-color: #10b981; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 7 10; -fx-font-size: 12px;");
+        customerSearchField.getStyleClass().add("customer-search-input");
 
         Button selectDefaultBtn = new Button(DEFAULT_CUSTOMER_TEXT);
         selectDefaultBtn.setMaxWidth(Double.MAX_VALUE);
         selectDefaultBtn.setAlignment(Pos.CENTER_LEFT);
-        selectDefaultBtn.setStyle("-fx-background-color: #f3f4f6; -fx-text-fill: #374151; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 10; -fx-cursor: hand;");
+        selectDefaultBtn.getStyleClass().add("customer-default-btn");
         selectDefaultBtn.setOnAction(e -> {
             if (sessionContext != null) {
                 sessionContext.setSelectedCustomer(null);
@@ -249,7 +239,7 @@ public class TxModeController {
         customerListView.setFixedCellSize(38.0);
         customerListView.setPrefHeight(190.0);
         customerListView.setMaxHeight(190.0);
-        customerListView.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e5e7eb; -fx-border-radius: 6;");
+        customerListView.getStyleClass().add("customer-list-view");
         configureCustomerListView();
 
         dropdownBox.getChildren().addAll(customerSearchField, selectDefaultBtn, customerListView);
@@ -312,7 +302,7 @@ public class TxModeController {
                 row.setAlignment(Pos.CENTER_LEFT);
 
                 Label infoLbl = new Label(item.name() + " (" + item.phone() + ")");
-                infoLbl.setStyle("-fx-text-fill: #111827; -fx-font-size: 12px; -fx-font-weight: bold; -fx-cursor: hand;");
+                infoLbl.getStyleClass().add("customer-list-item-label");
                 infoLbl.setMaxWidth(Double.MAX_VALUE);
                 HBox.setHgrow(infoLbl, Priority.ALWAYS);
                 infoLbl.setOnMouseClicked(e -> {
@@ -321,7 +311,7 @@ public class TxModeController {
                 });
 
                 Button editBtn = new Button("✎");
-                editBtn.setStyle("-fx-background-color: #e0f2fe; -fx-text-fill: #0369a1; -fx-font-size: 11px; -fx-padding: 2 6; -fx-background-radius: 4; -fx-cursor: hand;");
+                editBtn.getStyleClass().add("customer-list-edit-btn");
                 editBtn.setOnAction(e -> {
                     e.consume();
                     searchPopup.hide();
@@ -329,7 +319,7 @@ public class TxModeController {
                 });
 
                 Button deleteBtn = new Button("🗑");
-                deleteBtn.setStyle("-fx-background-color: #fee2e2; -fx-text-fill: #b91c1c; -fx-font-size: 11px; -fx-padding: 2 6; -fx-background-radius: 4; -fx-cursor: hand;");
+                deleteBtn.getStyleClass().add("customer-list-delete-btn");
                 deleteBtn.setOnAction(e -> {
                     e.consume();
                     searchPopup.hide();
@@ -363,21 +353,21 @@ public class TxModeController {
 
         VBox root = new VBox(0);
         root.setPrefWidth(440);
-        root.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-border-color: #047857; -fx-border-width: 1.5; -fx-border-radius: 12;");
+        root.getStyleClass().add("cashier-modal-root");
 
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
-        header.setStyle("-fx-background-color: #065f46; -fx-padding: 16 20; -fx-background-radius: 11 11 0 0;");
+        header.getStyleClass().add("cashier-modal-header");
         VBox titleBox = new VBox(2);
         Label titleLbl = new Label(isEdit ? "Edit Customer Profile" : "Register New Customer");
-        titleLbl.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: bold;");
+        titleLbl.getStyleClass().add("cashier-modal-title");
         Label subLbl = new Label("Required for Credit Sales & credit tier assignment");
-        subLbl.setStyle("-fx-text-fill: #a7f3d0; -fx-font-size: 11px;");
+        subLbl.getStyleClass().add("cashier-modal-subtitle");
         titleBox.getChildren().addAll(titleLbl, subLbl);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
         Button closeBtn = new Button("✕");
-        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #ffffff; -fx-font-size: 14px; -fx-cursor: hand;");
+        closeBtn.getStyleClass().add("cashier-modal-close-btn");
         closeBtn.setOnAction(e -> dialog.close());
         header.getChildren().addAll(titleBox, closeBtn);
 
@@ -385,38 +375,38 @@ public class TxModeController {
         form.setPadding(new Insets(18, 20, 18, 20));
 
         Label nameTitle = new Label("Full Customer Name *");
-        nameTitle.setStyle("-fx-text-fill: #1f2937; -fx-font-size: 12px; -fx-font-weight: bold;");
+        nameTitle.getStyleClass().add("cashier-form-label");
         TextField nameField = new TextField(isEdit ? existingCustomer.name() : "");
         nameField.setPromptText("e.g. Priyantha Jayasuriya");
-        nameField.setStyle("-fx-padding: 10; -fx-border-color: #10b981; -fx-border-radius: 6; -fx-background-radius: 6;");
+        nameField.getStyleClass().add("cashier-form-input-primary");
 
         Label phoneTitle = new Label("Phone Number *");
-        phoneTitle.setStyle("-fx-text-fill: #1f2937; -fx-font-size: 12px; -fx-font-weight: bold;");
+        phoneTitle.getStyleClass().add("cashier-form-label");
         TextField phoneField = new TextField(isEdit ? existingCustomer.phone() : "");
         phoneField.setPromptText("e.g. +94 77 123 4567");
-        phoneField.setStyle("-fx-padding: 10; -fx-border-color: #d1d5db; -fx-border-radius: 6; -fx-background-radius: 6;");
+        phoneField.getStyleClass().add("cashier-form-input");
 
         Label regTitle = new Label("NIC / Farmer ID / Cooperative Reg No (Optional)");
-        regTitle.setStyle("-fx-text-fill: #1f2937; -fx-font-size: 12px; -fx-font-weight: bold;");
+        regTitle.getStyleClass().add("cashier-form-label");
         TextField regField = new TextField(isEdit ? existingCustomer.regNo() : "");
         regField.setPromptText("e.g. 198428503810 / AGR-PIL-842");
-        regField.setStyle("-fx-padding: 10; -fx-border-color: #d1d5db; -fx-border-radius: 6; -fx-background-radius: 6;");
+        regField.getStyleClass().add("cashier-form-input");
 
         Label errorLbl = new Label();
-        errorLbl.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 11px; -fx-font-weight: bold;");
+        errorLbl.getStyleClass().add("cashier-form-error");
         errorLbl.setVisible(false);
         errorLbl.setManaged(false);
 
         HBox actions = new HBox(10);
         actions.setAlignment(Pos.CENTER_RIGHT);
         Button cancelBtn = new Button("Cancel");
-        cancelBtn.setStyle("-fx-background-color: #ffffff; -fx-border-color: #d1d5db; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10 18; -fx-font-weight: bold; -fx-cursor: hand;");
+        cancelBtn.getStyleClass().add("cashier-btn-cancel");
         cancelBtn.setOnAction(e -> dialog.close());
 
         Button saveBtn = new Button(isEdit ? "✓ Save Changes" : "✓ Save & Register Customer");
         saveBtn.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(saveBtn, Priority.ALWAYS);
-        saveBtn.setStyle("-fx-background-color: #065f46; -fx-text-fill: #ffffff; -fx-background-radius: 6; -fx-padding: 10 18; -fx-font-weight: bold; -fx-cursor: hand;");
+        saveBtn.getStyleClass().add("cashier-btn-primary");
 
         Runnable submitAction = () -> {
             String name = nameField.getText() != null ? nameField.getText().trim() : "";
@@ -457,6 +447,7 @@ public class TxModeController {
         root.getChildren().addAll(header, form);
 
         Scene scene = new Scene(root);
+        applyCashierStylesheets(scene);
         scene.setFill(Color.TRANSPARENT);
         dialog.setScene(scene);
         dialog.showAndWait();
@@ -472,21 +463,21 @@ public class TxModeController {
         VBox box = new VBox(14);
         box.setPadding(new Insets(20));
         box.setPrefWidth(380);
-        box.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-border-color: #dc2626; -fx-border-width: 1.5; -fx-border-radius: 12;");
+        box.getStyleClass().add("cashier-delete-modal");
 
         Label msg = new Label("are you sure you want to delete " + target.name() + " customer profile?");
         msg.setWrapText(true);
-        msg.setStyle("-fx-text-fill: #111827; -fx-font-size: 13px; -fx-font-weight: bold;");
+        msg.getStyleClass().add("cashier-delete-msg");
 
         HBox buttons = new HBox(10);
         buttons.setAlignment(Pos.CENTER_RIGHT);
 
         Button noBtn = new Button("No");
-        noBtn.setStyle("-fx-background-color: #f3f4f6; -fx-text-fill: #1f2937; -fx-padding: 8 18; -fx-font-weight: bold; -fx-cursor: hand;");
+        noBtn.getStyleClass().add("cashier-btn-no");
         noBtn.setOnAction(e -> dialog.close());
 
         Button yesBtn = new Button("Yes");
-        yesBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: #ffffff; -fx-padding: 8 18; -fx-font-weight: bold; -fx-cursor: hand;");
+        yesBtn.getStyleClass().add("cashier-btn-danger");
         yesBtn.setOnAction(e -> {
             try {
                 txModeService.softDeleteCustomer(sessionContext, target.customerId());
@@ -508,6 +499,7 @@ public class TxModeController {
         });
 
         Scene scene = new Scene(box);
+        applyCashierStylesheets(scene);
         scene.setFill(Color.TRANSPARENT);
         dialog.setScene(scene);
         dialog.showAndWait();
@@ -527,21 +519,21 @@ public class TxModeController {
 
         VBox root = new VBox(0);
         root.setPrefWidth(460);
-        root.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 12; -fx-border-color: #047857; -fx-border-width: 1.5; -fx-border-radius: 12;");
+        root.getStyleClass().add("cashier-modal-root");
 
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
-        header.setStyle("-fx-background-color: #065f46; -fx-padding: 16 20; -fx-background-radius: 11 11 0 0;");
+        header.getStyleClass().add("cashier-modal-header");
         VBox titleBox = new VBox(2);
         Label titleLbl = new Label("Customer Credit Repayment");
-        titleLbl.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: bold;");
+        titleLbl.getStyleClass().add("cashier-modal-title");
         Label subLbl = new Label("Settle due balances & progress tier rating");
-        subLbl.setStyle("-fx-text-fill: #a7f3d0; -fx-font-size: 11px;");
+        subLbl.getStyleClass().add("cashier-modal-subtitle");
         titleBox.getChildren().addAll(titleLbl, subLbl);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
         Button closeBtn = new Button("✕");
-        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #ffffff; -fx-font-size: 14px; -fx-cursor: hand;");
+        closeBtn.getStyleClass().add("cashier-modal-close-btn");
         closeBtn.setOnAction(e -> dialog.close());
         header.getChildren().addAll(titleBox, closeBtn);
 
@@ -550,32 +542,32 @@ public class TxModeController {
 
         HBox custCard = new HBox(10);
         custCard.setAlignment(Pos.CENTER_LEFT);
-        custCard.setStyle("-fx-background-color: #f9fafb; -fx-border-color: #e5e7eb; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;");
+        custCard.getStyleClass().add("repay-customer-card");
         Label nameLbl = new Label(customer.name());
-        nameLbl.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        nameLbl.getStyleClass().add("repay-customer-name");
         Label idBadge = new Label("#" + customer.customerId());
-        idBadge.setStyle("-fx-background-color: #e5e7eb; -fx-text-fill: #374151; -fx-font-size: 11px; -fx-padding: 2 8; -fx-background-radius: 4;");
+        idBadge.getStyleClass().add("repay-id-badge");
         Region spacer1 = new Region();
         HBox.setHgrow(spacer1, Priority.ALWAYS);
         Label tierPill = new Label(customer.creditTier().displayName());
-        tierPill.setStyle("-fx-background-color: #fef3c7; -fx-border-color: #f59e0b; -fx-border-radius: 12; -fx-background-radius: 12; -fx-text-fill: #92400e; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 10;");
+        tierPill.getStyleClass().add("repay-tier-pill");
         custCard.getChildren().addAll(nameLbl, idBadge, spacer1, tierPill);
 
         VBox progCard = new VBox(6);
-        progCard.setStyle("-fx-background-color: #ecfdf5; -fx-border-color: #6ee7b7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;");
+        progCard.getStyleClass().add("repay-progress-card");
         HBox progRow = new HBox();
         Label progTitle = new Label("Progression towards Next Tier");
-        progTitle.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #064e3b;");
+        progTitle.getStyleClass().add("repay-progress-title");
         Region spacer2 = new Region();
         HBox.setHgrow(spacer2, Priority.ALWAYS);
         Label progVal = new Label(customer.tierProgressPercent() + "% (Rs. " + formatLkr(customer.repaidAmount())
                 + " / Rs. " + formatLkr(customer.creditLimit()) + ")");
-        progVal.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #047857;");
+        progVal.getStyleClass().add("repay-progress-value");
         progRow.getChildren().addAll(progTitle, spacer2, progVal);
         ProgressBar modalBar = new ProgressBar(customer.tierProgressFraction());
         modalBar.setMaxWidth(Double.MAX_VALUE);
         modalBar.setPrefHeight(10);
-        modalBar.setStyle("-fx-accent: #10b981;");
+        modalBar.getStyleClass().add("credit-progress-bar");
         progCard.getChildren().addAll(progRow, modalBar);
 
         BigDecimal duePrincipal = customer.repaymentsDue();
@@ -583,7 +575,7 @@ public class TxModeController {
         BigDecimal totalPayable = txModeService.calculateRepaymentWithFee(duePrincipal);
 
         VBox feeCard = new VBox(8);
-        feeCard.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e5e7eb; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 14;");
+        feeCard.getStyleClass().add("repay-fee-card");
 
         HBox dueRow = createSummaryRow("Repayments Due", "Rs. " + formatLkr(duePrincipal), false);
         HBox feeRow = createSummaryRow("Processing & Admin Fee (5%) [Mandatory]:", "Rs. " + formatLkr(feeAmount), false);
@@ -591,15 +583,15 @@ public class TxModeController {
         feeCard.getChildren().addAll(dueRow, feeRow, totalRow);
 
         Label methodTitle = new Label("Select Settlement Method:");
-        methodTitle.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1f2937;");
+        methodTitle.getStyleClass().add("cashier-form-label");
         ToggleGroup methodGroup = new ToggleGroup();
         RadioButton cashRadio = new RadioButton("Cash Payment");
         cashRadio.setToggleGroup(methodGroup);
         cashRadio.setSelected(true);
-        cashRadio.setStyle("-fx-font-weight: bold; -fx-text-fill: #065f46;");
+        cashRadio.getStyleClass().add("repay-radio-active");
         RadioButton cardRadio = new RadioButton("Debit / POS Card");
         cardRadio.setToggleGroup(methodGroup);
-        cardRadio.setStyle("-fx-font-weight: bold; -fx-text-fill: #1f2937;");
+        cardRadio.getStyleClass().add("repay-radio");
         HBox methodRow = new HBox(20, cashRadio, cardRadio);
 
         HBox footerRow = new HBox();
@@ -608,7 +600,7 @@ public class TxModeController {
         proceedBtn.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(proceedBtn, Priority.ALWAYS);
         proceedBtn.setDisable(duePrincipal.compareTo(BigDecimal.ZERO) <= 0);
-        proceedBtn.setStyle("-fx-background-color: #065f46; -fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 12 20; -fx-background-radius: 8; -fx-cursor: hand;");
+        proceedBtn.getStyleClass().add("repay-proceed-btn");
         proceedBtn.setOnAction(e -> {
             try {
                 Customer updated = txModeService.processRepaymentAndUpgrade(customer, duePrincipal);
@@ -632,9 +624,15 @@ public class TxModeController {
         });
 
         Scene scene = new Scene(root);
+        applyCashierStylesheets(scene);
         scene.setFill(Color.TRANSPARENT);
         dialog.setScene(scene);
         dialog.showAndWait();
+    }
+
+    private void applyCashierStylesheets(Scene scene) {
+        scene.getStylesheets().add(getClass().getResource("/Styles/theme.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/Styles/cashier.css").toExternalForm());
     }
 
     private Stage createFramelessModal() {
@@ -650,15 +648,11 @@ public class TxModeController {
         HBox row = new HBox();
         row.setAlignment(Pos.CENTER_LEFT);
         Label lbl = new Label(labelText);
-        lbl.setStyle(highlight
-                ? "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #111827;"
-                : "-fx-font-size: 12px; -fx-text-fill: #4b5563;");
+        lbl.getStyleClass().add(highlight ? "repay-row-label-highlight" : "repay-row-label");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Label val = new Label(valueText);
-        val.setStyle(highlight
-                ? "-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #047857;"
-                : "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        val.getStyleClass().add(highlight ? "repay-row-value-highlight" : "repay-row-value");
         row.getChildren().addAll(lbl, spacer, val);
         return row;
     }
@@ -666,15 +660,21 @@ public class TxModeController {
     private void applyModeStyles(TransactionMode mode) {
         boolean isCash = (mode == TransactionMode.CASH);
 
-        cashSaleCard.setStyle(isCash ? ACTIVE_CARD_STYLE : INACTIVE_CARD_STYLE);
-        cashTitleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (isCash ? "#ffffff;" : "#064e3b;"));
-        cashSubtitleLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: " + (isCash ? "#6ee7b7;" : "#047857;"));
+        cashSaleCard.getStyleClass().removeAll("tx-mode-card-active", "tx-mode-card-inactive");
+        cashSaleCard.getStyleClass().add(isCash ? "tx-mode-card-active" : "tx-mode-card-inactive");
+        cashTitleLabel.getStyleClass().removeAll("tx-mode-title-active", "tx-mode-title-inactive");
+        cashTitleLabel.getStyleClass().add(isCash ? "tx-mode-title-active" : "tx-mode-title-inactive");
+        cashSubtitleLabel.getStyleClass().removeAll("tx-mode-subtitle-active", "tx-mode-subtitle-inactive");
+        cashSubtitleLabel.getStyleClass().add(isCash ? "tx-mode-subtitle-active" : "tx-mode-subtitle-inactive");
         cashTickBadge.setVisible(isCash);
         cashTickBadge.setManaged(isCash);
 
-        creditSaleCard.setStyle(isCash ? INACTIVE_CARD_STYLE : ACTIVE_CARD_STYLE);
-        creditTitleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (isCash ? "#064e3b;" : "#ffffff;"));
-        creditSubtitleLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: " + (isCash ? "#047857;" : "#6ee7b7;"));
+        creditSaleCard.getStyleClass().removeAll("tx-mode-card-active", "tx-mode-card-inactive");
+        creditSaleCard.getStyleClass().add(isCash ? "tx-mode-card-inactive" : "tx-mode-card-active");
+        creditTitleLabel.getStyleClass().removeAll("tx-mode-title-active", "tx-mode-title-inactive");
+        creditTitleLabel.getStyleClass().add(isCash ? "tx-mode-title-inactive" : "tx-mode-title-active");
+        creditSubtitleLabel.getStyleClass().removeAll("tx-mode-subtitle-active", "tx-mode-subtitle-inactive");
+        creditSubtitleLabel.getStyleClass().add(isCash ? "tx-mode-subtitle-inactive" : "tx-mode-subtitle-active");
         creditTickBadge.setVisible(!isCash);
         creditTickBadge.setManaged(!isCash);
     }
