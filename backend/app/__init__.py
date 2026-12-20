@@ -1,0 +1,1 @@
+"""GoviPOS shared backend package."""
