@@ -1,11 +1,16 @@
 package com.govipos.login.presentation;
 
+import com.govipos.common.api.ApiException;
+import com.govipos.common.api.HealthCheckResponse;
+import com.govipos.login.application.port.BackendHealthChecker;
 import com.govipos.login.application.port.LoginAuthenticator;
 import com.govipos.login.application.port.LoginAuthenticator.LoginResult;
 import com.govipos.login.domain.model.LoginRequest;
 import com.govipos.login.domain.model.StaffRole;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletionException;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -57,6 +62,7 @@ public class LoginController {
 
     private boolean passwordVisible = false;
     private LoginAuthenticator authenticator = LoginController::defaultFrontendPreviewAuth;
+    private BackendHealthChecker healthChecker;
 
     @FXML
     private void initialize() {
@@ -74,6 +80,47 @@ public class LoginController {
      */
     public void setAuthenticator(LoginAuthenticator authenticator) {
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator must not be null");
+    }
+
+    /**
+     * Injects a non-blocking {@link BackendHealthChecker} used to verify backend and
+     * database connectivity on startup without blocking the JavaFX UI thread.
+     *
+     * @param healthChecker non-null backend health checker
+     */
+    public void setHealthChecker(BackendHealthChecker healthChecker) {
+        this.healthChecker = Objects.requireNonNull(healthChecker, "healthChecker must not be null");
+    }
+
+    /**
+     * Triggers an asynchronous backend health check (Option A):
+     * keeps the Login UI visually unchanged when connected, and displays a friendly inline
+     * error in {@code feedbackLabel} only if the backend or PostgreSQL database is unreachable.
+     */
+    public void verifyBackendConnectivityAsync() {
+        if (healthChecker == null) {
+            return;
+        }
+        healthChecker.checkHealthAsync().whenComplete((HealthCheckResponse health, Throwable error) ->
+                Platform.runLater(() -> {
+                    if (error != null) {
+                        showFeedback(resolveConnectivityErrorMessage(error), true);
+                    } else if (health == null || !health.isHealthy()) {
+                        showFeedback("GoviPOS backend database is currently unavailable.", true);
+                    }
+                })
+        );
+    }
+
+    private static String resolveConnectivityErrorMessage(Throwable error) {
+        Throwable cause = error;
+        while (cause instanceof CompletionException && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        if (cause instanceof ApiException && cause.getMessage() != null && !cause.getMessage().isBlank()) {
+            return cause.getMessage();
+        }
+        return "Cannot connect to GoviPOS backend server. Please ensure the backend server is running.";
     }
 
     /**

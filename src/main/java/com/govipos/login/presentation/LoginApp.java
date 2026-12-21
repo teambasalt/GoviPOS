@@ -1,5 +1,6 @@
 package com.govipos.login.presentation;
 
+import com.govipos.common.api.BackendApiClient; // Import the common API client to communicate with the FastAPI backend
 import java.io.InputStream;
 import java.net.URL;
 import java.util.Objects;
@@ -60,6 +61,13 @@ public class LoginApp {
             FXMLLoader loader = new FXMLLoader(fxmlUrl);
             Parent root = loader.load();
 
+            // Get the login controller and configure the backend health checker
+            LoginController controller = loader.getController();
+            if (controller != null) {
+                BackendApiClient apiClient = new BackendApiClient();
+                controller.setHealthChecker(apiClient::checkHealthAsync);
+            }
+
             Scene scene = new Scene(root, 1200, 720);
             URL cssUrl = Objects.requireNonNull(
                     getClass().getResource(LOGIN_CSS_PATH),
@@ -72,6 +80,11 @@ public class LoginApp {
             primaryStage.setMinWidth(860);
             primaryStage.setMinHeight(560);
             primaryStage.show();
+
+            // Verify backend connectivity asynchronously after displaying the login screen
+            if (controller != null) {
+                controller.verifyBackendConnectivityAsync();
+            }
         }
     }
 }
