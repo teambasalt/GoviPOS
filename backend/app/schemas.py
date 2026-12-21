@@ -3,6 +3,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+
+class HealthResponse(BaseModel):
+    """Response body schema for the system and database health-check endpoint."""
+
+    status: str # Overall system status
+    service: str# Backend service name
+    database: str# Database connection status
+
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
 _SL_PHONE_REGEX = re.compile(r"^(?:0\d{9}|\+94\d{9})$")
 
