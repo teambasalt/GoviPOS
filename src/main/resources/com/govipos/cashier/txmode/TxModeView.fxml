@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="12.0" maxWidth="Infinity"
-      style="-fx-background-color: rgba(6, 78, 59, 0.88); -fx-background-radius: 12;"
+      styleClass="tx-mode-container"
       xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.govipos.cashier.presentation.TxModeController">
@@ -20,54 +20,54 @@
     <!-- Top Light-Green Success Notification Strip (Left to Right corners of Transaction Mode) -->
     <HBox fx:id="notificationStrip" alignment="CENTER_LEFT" spacing="8.0" maxWidth="Infinity"
           visible="false" managed="false"
-          style="-fx-background-color: #d1fae5; -fx-border-color: #34d399; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 6 10;">
+          styleClass="tx-notification-strip">
         <Label fx:id="notificationLabel" text="new customer registered successfully"
                HBox.hgrow="ALWAYS" maxWidth="Infinity" wrapText="true"
-               style="-fx-text-fill: #065f46; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+               styleClass="tx-notification-label"/>
         <Button text="✕" onAction="#onDismissNotification"
-                style="-fx-background-color: transparent; -fx-text-fill: #065f46; -fx-font-weight: bold; -fx-padding: 0 4; -fx-cursor: hand;"/>
+                styleClass="tx-notification-close-btn"/>
     </HBox>
 
     <Label text="TRANSACTION MODE"
-           style="-fx-text-fill: #a7f3d0; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+           styleClass="tx-section-label"/>
 
     <!-- Cash Sale Mode Card with Right-Corner Tick -->
     <HBox fx:id="cashSaleCard" alignment="CENTER_LEFT" spacing="12.0"
           onMouseClicked="#onSelectCashSale"
-          style="-fx-cursor: hand;">
+          styleClass="tx-mode-card">
         <StackPane prefWidth="36.0" prefHeight="36.0"
-                   style="-fx-background-color: rgba(16, 185, 129, 0.2); -fx-background-radius: 8;">
-            <Label text="💵" style="-fx-font-size: 16px;"/>
+                   styleClass="tx-mode-icon-box">
+            <Label text="💵" styleClass="tx-mode-icon"/>
         </StackPane>
         <VBox spacing="2.0" HBox.hgrow="ALWAYS">
             <Label fx:id="cashTitleLabel" text="Cash Sale"
-                   style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                   styleClass="tx-mode-title"/>
             <Label fx:id="cashSubtitleLabel" text="Immediate settlement"
-                   style="-fx-font-size: 11px;"/>
+                   styleClass="tx-mode-subtitle"/>
         </VBox>
         <StackPane fx:id="cashTickBadge" prefWidth="24.0" prefHeight="24.0"
-                   style="-fx-background-color: #10b981; -fx-background-radius: 12;">
-            <Label text="✓" style="-fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                   styleClass="tx-mode-tick-badge">
+            <Label text="✓" styleClass="tx-mode-tick-text"/>
         </StackPane>
     </HBox>
 
     <!-- Credit Sales Mode Card with Right-Corner Tick -->
     <HBox fx:id="creditSaleCard" alignment="CENTER_LEFT" spacing="12.0"
           onMouseClicked="#onSelectCreditSale"
-          style="-fx-cursor: hand;">
+          styleClass="tx-mode-card">
         <StackPane prefWidth="36.0" prefHeight="36.0"
-                   style="-fx-background-color: rgba(16, 185, 129, 0.2); -fx-background-radius: 8;">
-            <Label text="💳" style="-fx-font-size: 16px;"/>
+                   styleClass="tx-mode-icon-box">
+            <Label text="💳" styleClass="tx-mode-icon"/>
         </StackPane>
         <VBox spacing="2.0" HBox.hgrow="ALWAYS">
             <Label fx:id="creditTitleLabel" text="Credit Sales"
-                   style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                   styleClass="tx-mode-title"/>
             <Label fx:id="creditSubtitleLabel" text="Charge to cooperative account"
-                   style="-fx-font-size: 11px;"/>
+                   styleClass="tx-mode-subtitle"/>
         </VBox>
         <StackPane fx:id="creditTickBadge" prefWidth="24.0" prefHeight="24.0"
-                   style="-fx-background-color: #10b981; -fx-background-radius: 12;">
-            <Label text="✓" style="-fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                   styleClass="tx-mode-tick-badge">
+            <Label text="✓" styleClass="tx-mode-tick-text"/>
         </StackPane>
     </HBox>
 

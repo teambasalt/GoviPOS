@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+
+from app.routes import router as suppliers_router
+
+app = FastAPI(
+    title="GoviPOS API",
+    description="Backend API for GoviPOS Inventory Manager (Agro-Retail POS System)",
+    version="0.1.0",
+)
+
+app.include_router(suppliers_router)
+
+
+@app.get("/health", tags=["System"])
+def health_check():
+    return {"status": "ok"}

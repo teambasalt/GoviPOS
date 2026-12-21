@@ -20,8 +20,12 @@ public class CashierApp extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/cashier/shell/CashierShell.fxml"));
         Parent root = loader.load();
 
+        Scene scene = new Scene(root, 1280, 800);
+        scene.getStylesheets().add(getClass().getResource("/Styles/theme.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/Styles/cashier.css").toExternalForm());
+
         primaryStage.setTitle("GoviPOS - Cashier Dashboard");
-        primaryStage.setScene(new Scene(root, 1280, 800));
+        primaryStage.setScene(scene);
         primaryStage.show();
     }
 

@@ -26,5 +26,4 @@ class Base(DeclarativeBase):
 
 
 # Register all domain models here so Alembic autogenerate discovers them.
-# Future team modules (e.g. inventory, cashier, pos_terminals) should be imported below.
-from app.models import auth, branch  # noqa: E402, F401
+from app.models import auth, branch, supplier  # noqa: E402, F401

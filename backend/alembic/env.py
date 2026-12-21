@@ -1,6 +1,6 @@
 """Alembic migration environment for GoviPOS.
 
-Loads PostgreSQL connection URLs from the repository root `.env` file:
+Loads PostgreSQL connection URLs from `.env`:
 - Default (`alembic upgrade head`): uses ``DATABASE_URL`` (``govipos_dev``)
 - Test DB (`alembic -x db=test upgrade head`): uses ``TEST_DATABASE_URL`` (``govipos_test``)
 """
@@ -32,7 +32,7 @@ x_args = context.get_x_argument(as_dictionary=True)
 db_target = x_args.get("db", "dev")
 database_url = get_database_url(target=db_target)
 
-# Escape `%` so ConfigParser interpolation does not choke on URL-encoded passwords
+# Escape `%` so ConfigParser interpolation does not fail on URL-encoded passwords
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata

@@ -1,7 +1,7 @@
 """Centralized environment configuration for GoviPOS PostgreSQL databases.
 
-Loads variables from the repository root `.env` file (git-ignored) so all
-backend modules and Alembic migrations share a single configuration source.
+Loads variables from `backend/.env` or the repository root `.env` file (both git-ignored)
+so all backend modules, FastAPI routes, tests, and Alembic migrations share one config source.
 """
 
 from __future__ import annotations
@@ -10,12 +10,12 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Resolve repository root (`C:\Projects\GoviPOS`) relative to `backend/app/core/config.py`
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ENV_FILE = REPO_ROOT / ".env"
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+REPO_ROOT = BACKEND_DIR.parent
 
-if ENV_FILE.exists():
-    load_dotenv(dotenv_path=ENV_FILE)
+for env_candidate in (BACKEND_DIR / ".env", REPO_ROOT / ".env"):
+    if env_candidate.exists():
+        load_dotenv(dotenv_path=env_candidate)
 
 
 def get_database_url(target: str = "dev") -> str:

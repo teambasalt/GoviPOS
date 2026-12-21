@@ -8,7 +8,7 @@
 
 <BorderPane fx:id="rootShell"
             prefWidth="1280.0" prefHeight="800.0"
-            style="-fx-background-color: linear-gradient(to bottom right, #065f46, #047857);"
+            styleClass="cashier-root-shell"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.govipos.cashier.presentation.CashierShellController">
@@ -16,7 +16,7 @@
     <!-- Top Header Bar Placeholder (Branch info, Change Role, Refund, Online status, Sync queue) -->
     <top>
         <HBox fx:id="topBar" prefHeight="56.0" alignment="CENTER_LEFT" spacing="12.0"
-              style="-fx-background-color: #0d7a5f; -fx-border-color: #34d399; -fx-border-width: 0 0 2 0;">
+              styleClass="cashier-top-bar">
             <padding>
                 <Insets top="8.0" right="16.0" bottom="8.0" left="16.0"/>
             </padding>
@@ -30,9 +30,9 @@
                 <Insets top="16.0" right="8.0" bottom="16.0" left="16.0"/>
             </padding>
             <StackPane fx:id="txModePane" prefHeight="210.0"
-                       style="-fx-background-color: rgba(6, 78, 59, 0.75); -fx-background-radius: 12;"/>
+                       styleClass="cashier-tx-mode-pane"/>
             <StackPane fx:id="schemesPane" VBox.vgrow="ALWAYS"
-                       style="-fx-background-color: rgba(16, 185, 129, 0.25); -fx-background-radius: 12;"/>
+                       styleClass="cashier-schemes-pane"/>
         </VBox>
     </left>
 
@@ -43,11 +43,11 @@
                 <Insets top="16.0" right="16.0" bottom="16.0" left="8.0"/>
             </padding>
             <StackPane fx:id="customerCreditPane"
-                       style="-fx-background-color: rgba(6, 78, 59, 0.55); -fx-background-radius: 12; -fx-padding: 12;"/>
+                       styleClass="cashier-customer-credit-pane"/>
             <StackPane fx:id="checkoutPane" VBox.vgrow="ALWAYS"
-                       style="-fx-background-color: rgba(255, 255, 255, 0.95); -fx-background-radius: 12;"/>
+                       styleClass="cashier-checkout-pane"/>
             <StackPane fx:id="paymentPane" prefHeight="190.0"
-                       style="-fx-background-color: #ffffff; -fx-background-radius: 12;"/>
+                       styleClass="cashier-payment-pane"/>
         </VBox>
     </center>
 
