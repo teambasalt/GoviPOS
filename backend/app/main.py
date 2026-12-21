@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routes import router as suppliers_router
+from app.routes import categories_router, products_router, router as suppliers_router
 
 app = FastAPI(
     title="GoviPOS API",
@@ -9,6 +9,8 @@ app = FastAPI(
 )
 
 app.include_router(suppliers_router)
+app.include_router(categories_router)
+app.include_router(products_router)
 
 
 @app.get("/health", tags=["System"])
