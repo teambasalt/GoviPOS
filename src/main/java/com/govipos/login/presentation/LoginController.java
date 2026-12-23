@@ -372,12 +372,17 @@ public class LoginController {
         }
 
         if (credentialVerifier != null) {
+            String selectedRoleCode = request.selectedRoleCode().orElse("");
             verificationInProgress = true;
             signInButton.setDisable(true);
             credentialVerifier
-                    .verifyCredentialsAsync(request.normalizedStaffId(), request.password())
+                    .verifyCredentialsAsync(
+                            request.normalizedStaffId(),
+                            request.password(),
+                            selectedRoleCode
+                    )
                     .whenComplete((response, error) -> Platform.runLater(
-                            () -> handleCredentialVerificationResult(response, error)
+                            () -> handleCredentialVerificationResult(response, error, selectedRoleCode)
                     ));
             return;
         }
@@ -388,7 +393,8 @@ public class LoginController {
 
     private void handleCredentialVerificationResult(
             CredentialVerificationResponse response,
-            Throwable error
+            Throwable error,
+            String selectedRoleCode
     ) {
         verificationInProgress = false;
         signInButton.setDisable(false);
@@ -403,7 +409,7 @@ public class LoginController {
                 (passwordVisible ? visiblePasswordField : passwordField).requestFocus();
                 return;
             }
-            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 403) { // Block sign-in and show the backend message when the account is inactive or suspended.
+            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 403) { // Block sign-in and show the backend message when status is non-active or role does not match.
                 String rejectionMessage = (apiEx.getMessage() != null && !apiEx.getMessage().isBlank())
                         ? apiEx.getMessage()
                         : "Your staff account is not permitted to sign in. Please contact an administrator.";
@@ -419,7 +425,7 @@ public class LoginController {
             return;
         }
 
-        // Allow only ACTIVE staff accounts to move forward to the next login verification step.
+        // Allow only ACTIVE staff accounts to move forward.
         if (!response.isActive()) {
             showFeedback(
                     "Your staff account is not permitted to sign in. Please contact an administrator.",
@@ -428,14 +434,14 @@ public class LoginController {
             return;
         }
 
-        String verifiedName = (response.fullName() != null && !response.fullName().isBlank())
-                ? " (" + response.fullName() + ")"
-                : "";
-        showFeedback(
-                "Credentials and active account status verified for " + response.staffId() + verifiedName
-                        + ". Assigned role verification will be completed in the next phase.",
-                false
-        );
+        // Confirm the verified role matches the selected role before showing the dashboard redirect preview.
+        if (!response.hasVerifiedRole(selectedRoleCode)) {
+            showFeedback("Selected role does not match the role assigned to your staff account.", true);
+            return;
+        }
+
+        // Display the temporary role-based login success message without navigating or creating a session yet.
+        showFeedback(response.loginSuccessMessage(), false);
     }
 
     private void focusFirstInvalidField(LoginRequest request) {

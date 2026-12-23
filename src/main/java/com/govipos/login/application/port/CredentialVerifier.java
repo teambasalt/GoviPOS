@@ -13,12 +13,17 @@ import java.util.concurrent.CompletableFuture;
 public interface CredentialVerifier {
 
     /**
-     * Verifies the normalized Staff ID and entered password against the backend API.
+     * Verifies the normalized Staff ID, entered password, and selected role code against the backend API.
      *
      * @param staffId  normalized Staff ID (e.g., {@code EMP-00001})
      * @param password entered plain-text password (sent only over request payload, never logged)
+     * @param roleCode selected role code (e.g., {@code ADMIN}, {@code CASHIER})
      * @return a {@link CompletableFuture} completing with {@link CredentialVerificationResponse}
      *         or failing with {@link com.govipos.common.api.ApiException}
      */
-    CompletableFuture<CredentialVerificationResponse> verifyCredentialsAsync(String staffId, String password);
+    CompletableFuture<CredentialVerificationResponse> verifyCredentialsAsync(
+            String staffId,
+            String password,
+            String roleCode
+    );
 }

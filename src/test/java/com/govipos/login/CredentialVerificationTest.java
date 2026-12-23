@@ -52,55 +52,86 @@ class CredentialVerificationTest {
     }
 
     @Test
-    void validCredentialsCallVerifierWithNormalizedStaffIdAndShowInfoMessage() throws Exception {
-        AtomicReference<String> capturedStaffId = new AtomicReference<>();
-        AtomicReference<String> capturedPassword = new AtomicReference<>();
+    void validCredentialsAndMatchingRolesDisplayRoleSpecificSuccessMessages() throws Exception {
+        record RoleCase(RoleOption role, String staffId, String expectedMessage) {}
+        List<RoleCase> roleCases = List.of(
+                new RoleCase(
+                        SAMPLE_ROLES.get(0),
+                        "  emp-00001  ",
+                        "Login successful. Redirecting to Admin Dashboard."
+                ),
+                new RoleCase(
+                        SAMPLE_ROLES.get(1),
+                        "EMP-00002",
+                        "Login successful. Redirecting to Branch Manager Dashboard."
+                ),
+                new RoleCase(
+                        SAMPLE_ROLES.get(2),
+                        "EMP-00003",
+                        "Login successful. Redirecting to Cashier Dashboard."
+                ),
+                new RoleCase(
+                        SAMPLE_ROLES.get(3),
+                        "EMP-00004",
+                        "Login successful. Redirecting to Inventory Manager Dashboard."
+                )
+        );
 
-        LoadedView view = runOnFxThreadAndReturn(() -> {
-            LoadedView loaded = loadLoginView();
-            loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
-            loaded.controller.setCredentialVerifier((staffId, password) -> {
-                capturedStaffId.set(staffId);
-                capturedPassword.set(password);
-                return CompletableFuture.completedFuture(
-                        new CredentialVerificationResponse(
-                                true,
-                                staffId,
-                                "Temp Admin User",
-                                "ACTIVE",
-                                "Staff ID, password, and active account status verified."
-                        )
-                );
+        for (RoleCase tc : roleCases) {
+            AtomicReference<String> capturedStaffId = new AtomicReference<>();
+            AtomicReference<String> capturedPassword = new AtomicReference<>();
+            AtomicReference<String> capturedRoleCode = new AtomicReference<>();
+
+            LoadedView view = runOnFxThreadAndReturn(() -> {
+                LoadedView loaded = loadLoginView();
+                loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
+                loaded.controller.setCredentialVerifier((staffId, password, roleCode) -> {
+                    capturedStaffId.set(staffId);
+                    capturedPassword.set(password);
+                    capturedRoleCode.set(roleCode);
+                    return CompletableFuture.completedFuture(
+                            new CredentialVerificationResponse(
+                                    true,
+                                    staffId,
+                                    "Temp " + tc.role().name(),
+                                    "ACTIVE",
+                                    tc.role().code(),
+                                    tc.role().name(),
+                                    tc.expectedMessage()
+                            )
+                    );
+                });
+                loaded.controller.loadRolesAsync();
+                return loaded;
             });
-            loaded.controller.loadRolesAsync();
-            return loaded;
-        });
 
-        runOnFxThread(() -> {
-            @SuppressWarnings("unchecked")
-            ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
-            TextField staffId = (TextField) view.root.lookup("#staffIdField");
-            PasswordField password = (PasswordField) view.root.lookup("#passwordField");
-            Button signIn = (Button) view.root.lookup("#signInButton");
+            runOnFxThread(() -> {
+                @SuppressWarnings("unchecked")
+                ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
+                TextField staffId = (TextField) view.root.lookup("#staffIdField");
+                PasswordField password = (PasswordField) view.root.lookup("#passwordField");
+                Button signIn = (Button) view.root.lookup("#signInButton");
 
-            combo.setValue(ADMIN_ROLE);
-            staffId.setText("  emp-00001  ");
-            password.setText("AdminTemp#01");
-            signIn.fire();
-        });
+                combo.setValue(tc.role());
+                staffId.setText(tc.staffId());
+                password.setText("TempPass#01");
+                signIn.fire();
+            });
 
-        // Drain the Platform.runLater callback from whenComplete
-        runOnFxThread(() -> {
-            Button signIn = (Button) view.root.lookup("#signInButton");
-            Label feedback = (Label) view.root.lookup("#feedbackLabel");
+            // Drain the Platform.runLater callback from whenComplete
+            runOnFxThread(() -> {
+                Button signIn = (Button) view.root.lookup("#signInButton");
+                Label feedback = (Label) view.root.lookup("#feedbackLabel");
 
-            assertEquals("EMP-00001", capturedStaffId.get());
-            assertEquals("AdminTemp#01", capturedPassword.get());
-            assertFalse(signIn.isDisabled());
-            assertTrue(feedback.isVisible());
-            assertTrue(feedback.getStyleClass().contains("feedback-info"));
-            assertTrue(feedback.getText().contains("Credentials and active account status verified for EMP-00001"));
-        });
+                assertEquals(tc.staffId().trim().toUpperCase(), capturedStaffId.get());
+                assertEquals("TempPass#01", capturedPassword.get());
+                assertEquals(tc.role().code(), capturedRoleCode.get());
+                assertFalse(signIn.isDisabled());
+                assertTrue(feedback.isVisible());
+                assertTrue(feedback.getStyleClass().contains("feedback-info"));
+                assertEquals(tc.expectedMessage(), feedback.getText());
+            });
+        }
     }
 
     @Test
@@ -111,7 +142,7 @@ class CredentialVerificationTest {
         LoadedView view = runOnFxThreadAndReturn(() -> {
             LoadedView loaded = loadLoginView();
             loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
-            loaded.controller.setCredentialVerifier((staffId, password) ->
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) ->
                     CompletableFuture.failedFuture(ApiException.httpError(403, inactiveMsg))
             );
             loaded.controller.loadRolesAsync();
@@ -143,18 +174,59 @@ class CredentialVerificationTest {
     }
 
     @Test
+    void mismatchedRole403DisplaysRoleErrorAndBlocksSignIn() throws Exception {
+        // Simulate selecting a role that does not match the staff account's assigned role in user_roles.
+        String mismatchMsg = "Selected role does not match the role assigned to your staff account.";
+
+        LoadedView view = runOnFxThreadAndReturn(() -> {
+            LoadedView loaded = loadLoginView();
+            loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) ->
+                    CompletableFuture.failedFuture(ApiException.httpError(403, mismatchMsg))
+            );
+            loaded.controller.loadRolesAsync();
+            return loaded;
+        });
+
+        runOnFxThread(() -> {
+            @SuppressWarnings("unchecked")
+            ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
+            TextField staffId = (TextField) view.root.lookup("#staffIdField");
+            PasswordField password = (PasswordField) view.root.lookup("#passwordField");
+            Button signIn = (Button) view.root.lookup("#signInButton");
+
+            combo.setValue(ADMIN_ROLE);
+            staffId.setText("EMP-00003");
+            password.setText("CashierTemp#03");
+            signIn.fire();
+        });
+
+        runOnFxThread(() -> {
+            Button signIn = (Button) view.root.lookup("#signInButton");
+            Label feedback = (Label) view.root.lookup("#feedbackLabel");
+
+            assertFalse(signIn.isDisabled());
+            assertTrue(feedback.isVisible());
+            assertTrue(feedback.getStyleClass().contains("feedback-error"));
+            assertEquals(mismatchMsg, feedback.getText());
+        });
+    }
+
+    @Test
     void nonActiveAccountStatusInResponseIsRejectedDefensively() throws Exception {
         // Ensure the frontend also rejects any non-ACTIVE status even if returned in a 200 payload.
         LoadedView view = runOnFxThreadAndReturn(() -> {
             LoadedView loaded = loadLoginView();
             loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
-            loaded.controller.setCredentialVerifier((staffId, password) ->
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) ->
                     CompletableFuture.completedFuture(
                             new CredentialVerificationResponse(
                                     true,
                                     staffId,
                                     "Temp Inactive Cashier",
                                     "INACTIVE",
+                                    "CASHIER",
+                                    "Cashier",
                                     "Unexpected payload"
                             )
                     )
@@ -189,11 +261,59 @@ class CredentialVerificationTest {
     }
 
     @Test
+    void mismatchedRoleInResponseIsRejectedDefensively() throws Exception {
+        // Ensure the frontend also rejects a 200 payload whose verified role_code differs from the selected role.
+        LoadedView view = runOnFxThreadAndReturn(() -> {
+            LoadedView loaded = loadLoginView();
+            loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) ->
+                    CompletableFuture.completedFuture(
+                            new CredentialVerificationResponse(
+                                    true,
+                                    staffId,
+                                    "Temp Cashier User",
+                                    "ACTIVE",
+                                    "CASHIER",
+                                    "Cashier",
+                                    "Unexpected mismatched role payload"
+                            )
+                    )
+            );
+            loaded.controller.loadRolesAsync();
+            return loaded;
+        });
+
+        runOnFxThread(() -> {
+            @SuppressWarnings("unchecked")
+            ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
+            TextField staffId = (TextField) view.root.lookup("#staffIdField");
+            PasswordField password = (PasswordField) view.root.lookup("#passwordField");
+            Button signIn = (Button) view.root.lookup("#signInButton");
+
+            combo.setValue(ADMIN_ROLE);
+            staffId.setText("EMP-00003");
+            password.setText("CashierTemp#03");
+            signIn.fire();
+        });
+
+        runOnFxThread(() -> {
+            Label feedback = (Label) view.root.lookup("#feedbackLabel");
+
+            assertTrue(feedback.isVisible());
+            assertTrue(feedback.getStyleClass().contains("feedback-error"));
+            assertEquals(
+                    "Selected role does not match the role assigned to your staff account.",
+                    feedback.getText()
+            );
+        });
+    }
+
+    @Test
     void invalidCredentials401DisplaysGenericErrorMessage() throws Exception {
         LoadedView view = runOnFxThreadAndReturn(() -> {
             LoadedView loaded = loadLoginView();
             loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
-            loaded.controller.setCredentialVerifier((staffId, password) ->
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) ->
                     CompletableFuture.failedFuture(
                             ApiException.httpError(401, "Invalid Staff ID or password")
                     )
@@ -233,7 +353,7 @@ class CredentialVerificationTest {
         LoadedView view = runOnFxThreadAndReturn(() -> {
             LoadedView loaded = loadLoginView();
             loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
-            loaded.controller.setCredentialVerifier((staffId, password) -> {
+            loaded.controller.setCredentialVerifier((staffId, password, roleCode) -> {
                 verifierCalls.incrementAndGet();
                 return CompletableFuture.completedFuture(
                         new CredentialVerificationResponse(true, staffId, "User", "OK")

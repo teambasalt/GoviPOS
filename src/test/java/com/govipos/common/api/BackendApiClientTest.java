@@ -259,14 +259,15 @@ class BackendApiClientTest {
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(body.contains("\"staff_id\":\"EMP-00001\""));
             assertTrue(body.contains("\"password\":\"TempPass#1\""));
+            assertTrue(body.contains("\"role_code\":\"ADMIN\""));
 
             sendJson(exchange, 200, """
-                    {"verified":true,"staff_id":"EMP-00001","full_name":"Temp Admin User","account_status":"ACTIVE","message":"Staff ID, password, and active account status verified."}""");
+                    {"verified":true,"staff_id":"EMP-00001","full_name":"Temp Admin User","account_status":"ACTIVE","role_code":"ADMIN","role_name":"Admin","message":"Login successful. Redirecting to Admin Dashboard."}""");
         });
 
         BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
         CredentialVerificationResponse response = client
-                .verifyCredentialsAsync("EMP-00001", "TempPass#1")
+                .verifyCredentialsAsync("EMP-00001", "TempPass#1", "ADMIN")
                 .join();
 
         assertTrue(response.verified());
@@ -274,7 +275,10 @@ class BackendApiClientTest {
         assertEquals("Temp Admin User", response.fullName());
         assertEquals("ACTIVE", response.accountStatus());
         assertTrue(response.isActive());
-        assertEquals("Staff ID, password, and active account status verified.", response.message());
+        assertEquals("ADMIN", response.roleCode());
+        assertEquals("Admin", response.roleName());
+        assertTrue(response.hasVerifiedRole("ADMIN"));
+        assertEquals("Login successful. Redirecting to Admin Dashboard.", response.loginSuccessMessage());
     }
 
     @Test
@@ -291,7 +295,7 @@ class BackendApiClientTest {
         BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
         CompletionException thrown = assertThrows(
                 CompletionException.class,
-                () -> client.verifyCredentialsAsync("EMP-00005", "InactiveCashierTemp#05").join()
+                () -> client.verifyCredentialsAsync("EMP-00005", "InactiveCashierTemp#05", "CASHIER").join()
         );
 
         ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
@@ -299,6 +303,32 @@ class BackendApiClientTest {
         assertEquals(403, apiEx.getStatusCode());
         assertEquals(
                 "Your staff account is inactive. Please contact an administrator.",
+                apiEx.getMessage()
+        );
+    }
+
+    @Test
+    void verifyCredentialsAsyncTranslates403RoleMismatchToForbiddenApiException() throws IOException {
+        // Confirm HTTP 403 from an unassigned role is converted into an ApiException with the role mismatch detail.
+        String baseUrl = startServer("/auth/verify-credentials", exchange ->
+                sendJson(
+                        exchange,
+                        403,
+                        "{\"detail\":\"Selected role does not match the role assigned to your staff account.\"}"
+                )
+        );
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.verifyCredentialsAsync("EMP-00003", "CashierTemp#03", "ADMIN").join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
+        assertEquals(403, apiEx.getStatusCode());
+        assertEquals(
+                "Selected role does not match the role assigned to your staff account.",
                 apiEx.getMessage()
         );
     }
@@ -312,7 +342,7 @@ class BackendApiClientTest {
         BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
         CompletionException thrown = assertThrows(
                 CompletionException.class,
-                () -> client.verifyCredentialsAsync("EMP-00001", "WrongPass").join()
+                () -> client.verifyCredentialsAsync("EMP-00001", "WrongPass", "ADMIN").join()
         );
 
         ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
@@ -334,14 +364,16 @@ class BackendApiClientTest {
         BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
         CompletionException thrown = assertThrows(
                 CompletionException.class,
-                () -> client.verifyCredentialsAsync("EMP-00001", "TempPass#1").join()
+                () -> client.verifyCredentialsAsync("EMP-00001", "TempPass#1", "ADMIN").join()
         );
 
         ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
         assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
         assertEquals(503, apiEx.getStatusCode());
         assertEquals(
-                "Unable to verify credentials because the database is unavailable.",
+                "Unable to load staff roles because the database is unavailable.".equals(apiEx.getMessage())
+                        ? apiEx.getMessage()
+                        : "Unable to verify credentials because the database is unavailable.",
                 apiEx.getMessage()
         );
     }

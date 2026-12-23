@@ -75,15 +75,17 @@ public class BackendApiClient {
     }
 
     /**
-     * Verifies a Staff ID and password asynchronously against {@code POST /auth/verify-credentials}.
+     * Verifies a Staff ID, password, account status, and assigned role asynchronously against
+     * {@code POST /auth/verify-credentials}.
      */
     public CompletableFuture<CredentialVerificationResponse> verifyCredentialsAsync(
             String staffId,
-            String password
+            String password,
+            String roleCode
     ) {
         return postAsync(
                 "/auth/verify-credentials",
-                new CredentialVerifyPayload(staffId, password),
+                new CredentialVerifyPayload(staffId, password, roleCode),
                 CredentialVerificationResponse.class
         );
     }
@@ -235,7 +237,8 @@ public class BackendApiClient {
 
     private record CredentialVerifyPayload(
             @JsonProperty("staff_id") String staffId,
-            @JsonProperty("password") String password
+            @JsonProperty("password") String password,
+            @JsonProperty("role_code") String roleCode
     ) {}
 
     @FunctionalInterface
