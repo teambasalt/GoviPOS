@@ -2,6 +2,7 @@ package com.govipos.cashier.presentation;
 
 import com.govipos.cashier.application.port.CashierSessionPort;
 import com.govipos.cashier.domain.model.CartItem;
+import com.govipos.cashier.domain.model.CheckoutBillSummary;
 import com.govipos.cashier.domain.model.Customer;
 import com.govipos.cashier.domain.model.SaleTransaction.PaymentMethod;
 import com.govipos.cashier.domain.model.SaleTransaction.TransactionMode;
@@ -32,6 +33,8 @@ public final class CashierSessionContext implements CashierSessionPort {
             FXCollections.observableArrayList();
     private final ObservableList<Scheme> activeSchemes =
             FXCollections.observableArrayList();
+    private final ObjectProperty<CheckoutBillSummary> billSummary =
+            new SimpleObjectProperty<>(CheckoutBillSummary.empty(TransactionMode.CASH));
     private final BooleanProperty online =
             new SimpleBooleanProperty(true);
     private final IntegerProperty pendingSyncCount =
@@ -81,6 +84,18 @@ public final class CashierSessionContext implements CashierSessionPort {
         return activeSchemes;
     }
 
+    public ObjectProperty<CheckoutBillSummary> billSummaryProperty() {
+        return billSummary;
+    }
+
+    public CheckoutBillSummary getBillSummary() {
+        return billSummary.get();
+    }
+
+    public void setBillSummary(CheckoutBillSummary summary) {
+        this.billSummary.set(summary != null ? summary : CheckoutBillSummary.empty(getTransactionMode()));
+    }
+
     public BooleanProperty onlineProperty() {
         return online;
     }
@@ -109,5 +124,6 @@ public final class CashierSessionContext implements CashierSessionPort {
         cartItems.clear();
         selectedCustomer.set(null);
         paymentMethod.set(PaymentMethod.CASH);
+        billSummary.set(CheckoutBillSummary.empty(getTransactionMode()));
     }
 }

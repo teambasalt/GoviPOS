@@ -1,8 +1,10 @@
 package com.govipos.cashier.presentation;
 
+import com.govipos.cashier.application.service.CheckoutCalculationService;
 import com.govipos.cashier.application.service.TransactionModeService;
 import com.govipos.cashier.infrastructure.persistence.CustomerCreditDao;
 import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
+import com.govipos.cashier.infrastructure.persistence.ProductDao;
 import com.govipos.common.schemes.SchemeDao;
 import com.govipos.common.schemes.SchemeService;
 import java.io.IOException;
@@ -27,11 +29,15 @@ public class CashierShellController {
 
     private final CashierSessionContext sessionContext = new CashierSessionContext();
     private final DatabaseManager dbManager = new DatabaseManager();
+    private final SchemeService schemeService = new SchemeService(new SchemeDao(dbManager));
+    private final CheckoutCalculationService checkoutCalculationService =
+            new CheckoutCalculationService(schemeService, new ProductDao(dbManager));
 
     @FXML
     private void initialize() {
         loadTxModeModule();
         loadSchemesModule();
+        loadBillSummaryModule();
     }
 
     private void loadTxModeModule() {
@@ -55,12 +61,29 @@ public class CashierShellController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/cashier/schemes/SchemesView.fxml"));
             Node view = loader.load();
             SchemesController controller = loader.getController();
-            SchemeService schemeService = new SchemeService(new SchemeDao(dbManager));
             controller.init(sessionContext, schemeService);
             setSchemesContent(view);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load SchemesView.fxml", e);
         }
+    }
+
+    private void loadBillSummaryModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/govipos/cashier/billing/BillSummaryView.fxml")
+            );
+            Node view = loader.load();
+            BillSummaryController controller = loader.getController();
+            controller.init(sessionContext, checkoutCalculationService);
+            setPaymentContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load BillSummaryView.fxml", e);
+        }
+    }
+
+    public CheckoutCalculationService getCheckoutCalculationService() {
+        return checkoutCalculationService;
     }
 
     public CashierSessionContext getSessionContext() {

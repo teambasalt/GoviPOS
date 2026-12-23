@@ -530,3 +530,135 @@
     -fx-background-radius: 8;
     -fx-cursor: hand;
 }
+
+/* ---------- Bill & Scheme Summary (BillSummaryView.fxml) ---------- */
+.bill-summary-container {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 12;
+}
+
+.bill-summary-header {
+    -fx-text-fill: -govi-green-teal;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.bill-count-pill {
+    -fx-background-color: -govi-green-bg-soft;
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+}
+
+.bill-warning-pill {
+    -fx-background-color: -govi-amber-bg;
+    -fx-border-color: -govi-amber-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: -govi-amber-text;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8;
+}
+
+.bill-error-banner {
+    -fx-background-color: -govi-danger-bg;
+    -fx-border-color: -govi-danger;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10;
+}
+
+.bill-error-label {
+    -fx-text-fill: -govi-danger-text;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.bill-row-label {
+    -fx-text-fill: -govi-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.bill-row-value {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.bill-discount-value {
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.bill-scheme-badge {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-text-fill: -govi-green-shade;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 2 7;
+}
+
+.bill-credit-row {
+    -fx-background-color: -govi-surface-light;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10;
+}
+
+.bill-credit-ok-badge {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-text-fill: -govi-green-shade;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 2 7;
+}
+
+.bill-credit-warn-badge {
+    -fx-background-color: -govi-amber-bg;
+    -fx-text-fill: -govi-amber-text;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 2 7;
+}
+
+.bill-credit-detail {
+    -fx-text-fill: -govi-text-body;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.bill-credit-remaining {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.bill-summary-divider {
+    -fx-background-color: -govi-border-gray;
+}
+
+.bill-grand-total-title {
+    -fx-text-fill: -govi-text-darkest;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.bill-grand-total-subtitle {
+    -fx-text-fill: -govi-text-muted;
+    -fx-font-size: 10px;
+}
+
+.bill-grand-total-value {
+    -fx-text-fill: -govi-green-emerald;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
