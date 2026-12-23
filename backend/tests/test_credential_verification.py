@@ -1,21 +1,29 @@
-"""Automated integration tests for Function 04 — POST /auth/verify-credentials."""
+"""Automated integration tests for Functions 04 & 05 — POST /auth/verify-credentials."""
 
 from __future__ import annotations
 
 from collections.abc import Generator
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.auth_routes import INVALID_CREDENTIALS_MESSAGE
+from app.auth_routes import (
+    INACTIVE_ACCOUNT_MESSAGE,
+    INVALID_CREDENTIALS_MESSAGE,
+    SUSPENDED_ACCOUNT_MESSAGE,
+    is_account_active,
+    verify_account_status,
+)
 from app.database import get_db
 from app.db.seed_roles import seed_roles
 from app.db.seed_temp_staff import seed_temp_staff
 from app.db.session import create_db_engine, create_session_factory
 from app.main import app
+from app.models.auth import UserAccount, UserStatus
 
 test_engine = create_db_engine("test")
 TestingSessionLocal = create_session_factory("test")
@@ -25,6 +33,7 @@ _TEST_PASSWORDS = {
     "EMP-00002": "ManagerTemp#02",
     "EMP-00003": "CashierTemp#03",
     "EMP-00004": "InventoryTemp#04",
+    "EMP-00005": "InactiveCashierTemp#05",
 }
 
 
@@ -79,7 +88,7 @@ def test_client() -> Generator[TestClient, None, None]:
 def test_verify_credentials_succeeds_for_valid_staff_id_and_password(
     test_client: TestClient,
 ) -> None:
-    """Valid Staff ID and matching password should return HTTP 200 with verified=True."""
+    """Valid Staff ID, matching password, and ACTIVE status should return HTTP 200."""
     response = test_client.post(
         "/auth/verify-credentials",
         json={"staff_id": "EMP-00001", "password": _TEST_PASSWORDS["EMP-00001"]},
@@ -90,7 +99,8 @@ def test_verify_credentials_succeeds_for_valid_staff_id_and_password(
         "verified": True,
         "staff_id": "EMP-00001",
         "full_name": "Temp Admin User",
-        "message": "Staff ID and password verified.",
+        "account_status": "ACTIVE",
+        "message": "Staff ID, password, and active account status verified.",
     }
 
 
@@ -107,6 +117,7 @@ def test_verify_credentials_normalizes_lowercase_and_padded_staff_id(
     body = response.json()
     assert body["verified"] is True
     assert body["staff_id"] == "EMP-00003"
+    assert body["account_status"] == "ACTIVE"
 
 
 def test_verify_credentials_returns_generic_401_for_wrong_password(
@@ -178,3 +189,82 @@ def test_verify_credentials_returns_503_when_database_unavailable() -> None:
         "detail": "Unable to verify credentials because the database is unavailable."
     }
     assert "postgresql" not in str(body).lower()
+
+
+# --- Function 05: Account Status Verification Tests ---
+
+
+def test_verify_credentials_rejects_inactive_account_with_403(
+    test_client: TestClient,
+) -> None:
+    """Valid password for an INACTIVE temporary staff account must be rejected with HTTP 403."""
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={"staff_id": "EMP-00005", "password": _TEST_PASSWORDS["EMP-00005"]},
+    )
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": INACTIVE_ACCOUNT_MESSAGE}
+
+
+def test_verify_credentials_rejects_suspended_account_with_403(
+    test_client: TestClient,
+) -> None:
+    """Valid password for a SUSPENDED staff account must be rejected with HTTP 403."""
+    # Simulate a future Admin Dashboard action suspending an existing staff account.
+    with TestingSessionLocal() as session:
+        account = session.scalar(
+            select(UserAccount).where(UserAccount.staff_id == "EMP-00002")
+        )
+        assert account is not None
+        account.status = UserStatus.SUSPENDED
+        session.commit()
+
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={"staff_id": "EMP-00002", "password": _TEST_PASSWORDS["EMP-00002"]},
+    )
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": SUSPENDED_ACCOUNT_MESSAGE}
+
+
+def test_verify_credentials_checks_password_before_account_status(
+    test_client: TestClient,
+) -> None:
+    """Wrong password on an INACTIVE account must still return HTTP 401 so status is not leaked."""
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={"staff_id": "EMP-00005", "password": "WrongPassword!"},
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": INVALID_CREDENTIALS_MESSAGE}
+
+
+def test_reusable_account_status_helpers_support_future_admin_status_changes() -> None:
+    """Reusable helpers should enforce user_accounts.status transitions (ACTIVE/INACTIVE/SUSPENDED)."""
+    account = UserAccount(
+        staff_id="EMP-00099",
+        full_name="Status Test User",
+        password_hash="dummy",
+        status=UserStatus.ACTIVE,
+    )
+    assert is_account_active(account) is True
+    assert verify_account_status(account) is account
+
+    # Deactivating the account immediately causes verify_account_status to raise 403.
+    account.status = UserStatus.INACTIVE
+    assert is_account_active(account) is False
+    with pytest.raises(HTTPException) as inactive_exc:
+        verify_account_status(account)
+    assert inactive_exc.value.status_code == 403
+    assert inactive_exc.value.detail == INACTIVE_ACCOUNT_MESSAGE
+
+    # Suspending the account also causes verify_account_status to raise 403.
+    account.status = UserStatus.SUSPENDED
+    assert is_account_active(account) is False
+    with pytest.raises(HTTPException) as suspended_exc:
+        verify_account_status(account)
+    assert suspended_exc.value.status_code == 403
+    assert suspended_exc.value.detail == SUSPENDED_ACCOUNT_MESSAGE

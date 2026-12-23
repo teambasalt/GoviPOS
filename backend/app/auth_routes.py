@@ -1,4 +1,4 @@
-"""Authentication-related FastAPI routes (role lookup and credential verification)."""
+"""Authentication-related FastAPI routes (role lookup, credential verification, and account status checks)."""
 
 from __future__ import annotations
 
@@ -9,12 +9,19 @@ from sqlalchemy.orm import Session
 
 from app.core.security import verify_dummy_password, verify_password
 from app.database import get_db
-from app.models.auth import Role, UserAccount
+from app.models.auth import Role, UserAccount, UserStatus
 from app.schemas import CredentialVerifyRequest, CredentialVerifyResponse, RoleResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 INVALID_CREDENTIALS_MESSAGE = "Invalid Staff ID or password"
+INACTIVE_ACCOUNT_MESSAGE = "Your staff account is inactive. Please contact an administrator."
+SUSPENDED_ACCOUNT_MESSAGE = (
+    "Your staff account is suspended and cannot sign in. Please contact an administrator."
+)
+NON_PERMITTED_ACCOUNT_MESSAGE = (
+    "Your staff account is not permitted to sign in. Please contact an administrator."
+)
 
 # Run a dummy hash check when the Staff ID is missing so attackers cannot guess valid IDs by response time.
 def verify_staff_credentials(
@@ -33,6 +40,34 @@ def verify_staff_credentials(
     if not verify_password(plain_password, account.password_hash):
         return None
     return account
+
+
+def is_account_active(account: UserAccount) -> bool:
+    """Return True strictly when the staff account's shared status is ACTIVE."""
+    return account.status == UserStatus.ACTIVE
+
+
+def verify_account_status(account: UserAccount) -> UserAccount:
+    """Reusable account status gate reading ``user_accounts.status``.
+
+    Allows only ``UserStatus.ACTIVE`` accounts to proceed and rejects ``INACTIVE``,
+    ``SUSPENDED``, or any other non-permitted status with HTTP 403 Forbidden.
+    Designed to work seamlessly with future Admin Module activation/deactivation.
+    """
+    if is_account_active(account):
+        return account
+
+    if account.status == UserStatus.INACTIVE:
+        detail = INACTIVE_ACCOUNT_MESSAGE
+    elif account.status == UserStatus.SUSPENDED:
+        detail = SUSPENDED_ACCOUNT_MESSAGE
+    else:
+        detail = NON_PERMITTED_ACCOUNT_MESSAGE
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=detail,
+    )
 
 #list staff roles for login dropdown
 @router.get(
@@ -56,13 +91,13 @@ def list_roles(db: Session = Depends(get_db)) -> list[Role]:
 @router.post(
     "/verify-credentials",
     response_model=CredentialVerifyResponse,
-    summary="Verify Staff ID and password against stored Argon2id hashes",
+    summary="Verify Staff ID, password, and active account status",
 )
 def verify_credentials(
     payload: CredentialVerifyRequest,
     db: Session = Depends(get_db),
 ) -> CredentialVerifyResponse:
-    """Verify that the submitted Staff ID exists and matches the stored password hash."""
+    """Verify Staff ID and Argon2id password hash first, then enforce active account status."""
     try:
         account = verify_staff_credentials(db, payload.staff_id, payload.password)
     except SQLAlchemyError as exc:
@@ -78,9 +113,12 @@ def verify_credentials(
             detail=INVALID_CREDENTIALS_MESSAGE,
         )
 
+    verify_account_status(account)
+
     return CredentialVerifyResponse(
         verified=True,
         staff_id=account.staff_id,
         full_name=account.full_name,
-        message="Staff ID and password verified.",
+        account_status=account.status,
+        message="Staff ID, password, and active account status verified.",
     )

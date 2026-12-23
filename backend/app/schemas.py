@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from app.models.auth import UserStatus
+
 
 class HealthResponse(BaseModel):
     """Response body schema for the system and database health-check endpoint."""
@@ -80,11 +82,12 @@ class CredentialVerifyRequest(BaseModel):
 
 
 class CredentialVerifyResponse(BaseModel):
-    """Response body schema returned when Staff ID and password match."""
+    """Response body schema returned when Staff ID, password, and active account status match."""
 
     verified: bool
     staff_id: str
     full_name: str
+    account_status: UserStatus
     message: str
 
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)

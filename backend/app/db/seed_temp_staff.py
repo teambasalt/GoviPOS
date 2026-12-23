@@ -1,8 +1,9 @@
 """Duplicate-safe CLI seeder for temporary development/test staff accounts.
 
-Creates four temporary staff accounts (`EMP-00001` to `EMP-00004`) and assigns
-the existing GoviPOS roles by `roles.code` (`ADMIN`, `BRANCH_MANAGER`, `CASHIER`,
-`INVENTORY_MANAGER`) without recreating roles or creating branch records.
+Creates five confirmed temporary staff accounts (`EMP-00001` to `EMP-00005` — four
+`ACTIVE` role accounts plus one `INACTIVE` account for Function 05 status verification)
+and assigns existing GoviPOS roles by `roles.code` (`ADMIN`, `BRANCH_MANAGER`,
+`CASHIER`, `INVENTORY_MANAGER`) without recreating roles or touching non-temporary rows.
 
 Temporary passwords are read strictly from the git-ignored `.env` file and are
 never hardcoded in source control. Refuses to run when `APP_ENV` is `production`.
@@ -30,6 +31,7 @@ from app.models.auth import Role, UserAccount, UserRole, UserStatus
 
 _PLACEHOLDER_PASSWORD = "replace_with_local_dev_seed_password"
 _BLOCKED_ENVIRONMENTS = {"prod", "production"}
+_TEMP_ACCOUNT_NAME_PREFIX = "Temp "
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,8 @@ class TempStaffSpec:
     full_name: str
     role_code: str
     password_env_var: str
+    status: UserStatus = UserStatus.ACTIVE
+    fallback_password_env_var: str | None = None
 
 
 TEMP_STAFF_SPECS: tuple[TempStaffSpec, ...] = (
@@ -48,24 +52,36 @@ TEMP_STAFF_SPECS: tuple[TempStaffSpec, ...] = (
         full_name="Temp Admin User",
         role_code="ADMIN",
         password_env_var="DEV_SEED_ADMIN_PASSWORD",
+        status=UserStatus.ACTIVE,
     ),
     TempStaffSpec(
         staff_id="EMP-00002",
         full_name="Temp Branch Manager",
         role_code="BRANCH_MANAGER",
         password_env_var="DEV_SEED_BRANCH_MANAGER_PASSWORD",
+        status=UserStatus.ACTIVE,
     ),
     TempStaffSpec(
         staff_id="EMP-00003",
         full_name="Temp Cashier User",
         role_code="CASHIER",
         password_env_var="DEV_SEED_CASHIER_PASSWORD",
+        status=UserStatus.ACTIVE,
     ),
     TempStaffSpec(
         staff_id="EMP-00004",
         full_name="Temp Inventory Manager",
         role_code="INVENTORY_MANAGER",
         password_env_var="DEV_SEED_INVENTORY_MANAGER_PASSWORD",
+        status=UserStatus.ACTIVE,
+    ),
+    TempStaffSpec(
+        staff_id="EMP-00005",
+        full_name="Temp Inactive Cashier",
+        role_code="CASHIER",
+        password_env_var="DEV_SEED_INACTIVE_STAFF_PASSWORD",
+        status=UserStatus.INACTIVE,
+        fallback_password_env_var="DEV_SEED_CASHIER_PASSWORD",
     ),
 )
 
@@ -79,6 +95,16 @@ class TempStaffSeedResult:
     roles_assigned: int
     roles_skipped: int
     passwords_updated: int = 0
+    statuses_updated: int = 0
+
+
+def is_confirmed_temp_account(account: UserAccount, spec: TempStaffSpec) -> bool:
+    """Verify an existing DB record is a confirmed temporary account before modifying it."""
+    return (
+        account.staff_id == spec.staff_id
+        and isinstance(account.full_name, str)
+        and account.full_name.startswith(_TEMP_ACCOUNT_NAME_PREFIX)
+    )
 
 # Prevent temporary dev accounts from ever being seeded into a production database.
 def ensure_non_production_environment(app_env: str | None = None) -> None:
@@ -102,7 +128,16 @@ def resolve_seed_passwords(
         if overrides is not None and spec.staff_id in overrides:
             raw_password = overrides[spec.staff_id]
         else:
-            raw_password = os.getenv(spec.password_env_var, "").strip() or default_password
+            candidates = [
+                os.getenv(spec.password_env_var, "").strip(),
+                default_password,
+            ]
+            if spec.fallback_password_env_var:
+                candidates.append(os.getenv(spec.fallback_password_env_var, "").strip())
+            raw_password = next(
+                (val for val in candidates if val and val != _PLACEHOLDER_PASSWORD),
+                "",
+            )
 
         if not raw_password or raw_password == _PLACEHOLDER_PASSWORD:
             raise RuntimeError(
@@ -125,7 +160,7 @@ def seed_temp_staff(
     resolved_passwords = resolve_seed_passwords(overrides=passwords)
 
 # Match existing roles by role code so we never recreate or hardcode role IDs.
-    required_codes = [spec.role_code for spec in TEMP_STAFF_SPECS]
+    required_codes = list(dict.fromkeys(spec.role_code for spec in TEMP_STAFF_SPECS))
     roles_by_code = {
         role.code: role
         for role in session.scalars(select(Role).where(Role.code.in_(required_codes))).all()
@@ -140,6 +175,7 @@ def seed_temp_staff(
     accounts_inserted = 0
     accounts_skipped = 0
     passwords_updated = 0
+    statuses_updated = 0
     roles_assigned = 0
     roles_skipped = 0
 
@@ -155,17 +191,25 @@ def seed_temp_staff(
                 branch_id=None,
                 email=None,
                 password_hash=hash_password(target_password),
-                status=UserStatus.ACTIVE,
+                status=spec.status,
             )
             session.add(account)
             session.flush()
             accounts_inserted += 1
         else:
+            if not is_confirmed_temp_account(account, spec):
+                raise RuntimeError(
+                    f"Refusing to modify existing account {account.staff_id} ({account.full_name!r}) "
+                    "because it is not a confirmed temporary staff account."
+                )
             accounts_skipped += 1
             # Update the stored hash only if the temporary password in .env was changed.
             if not verify_password(target_password, account.password_hash):
                 account.password_hash = hash_password(target_password)
                 passwords_updated += 1
+            if account.status != spec.status:
+                account.status = spec.status
+                statuses_updated += 1
 
         role = roles_by_code[spec.role_code]
         existing_assignment = session.scalar(
@@ -196,6 +240,7 @@ def seed_temp_staff(
         roles_assigned=roles_assigned,
         roles_skipped=roles_skipped,
         passwords_updated=passwords_updated,
+        statuses_updated=statuses_updated,
     )
 
 
@@ -210,7 +255,7 @@ def seed_temp_staff_for_target(target: str = "dev") -> TempStaffSeedResult:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Idempotently seed temporary dev/test GoviPOS staff accounts (EMP-00001..EMP-00004)."
+        description="Idempotently seed temporary dev/test GoviPOS staff accounts (EMP-00001..EMP-00005)."
     )
     parser.add_argument(
         "--target",
@@ -225,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"[{db_label}] Temporary staff seeding complete: "
         f"{result.accounts_inserted} accounts inserted, {result.accounts_skipped} already present "
-        f"({result.passwords_updated} password hashes synced); "
+        f"({result.passwords_updated} password hashes synced, {result.statuses_updated} statuses synced); "
         f"{result.roles_assigned} role assignments created, {result.roles_skipped} already present."
     )
     return 0
