@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import verify_dummy_password, verify_password
 from app.database import get_db
-from app.models.auth import Role, UserAccount, UserStatus
+from app.models.auth import Role, UserAccount, UserRole, UserStatus
 from app.schemas import CredentialVerifyRequest, CredentialVerifyResponse, RoleResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -21,6 +21,9 @@ SUSPENDED_ACCOUNT_MESSAGE = (
 )
 NON_PERMITTED_ACCOUNT_MESSAGE = (
     "Your staff account is not permitted to sign in. Please contact an administrator."
+)
+ROLE_MISMATCH_MESSAGE = (
+    "Selected role does not match the role assigned to your staff account."
 )
 
 # Run a dummy hash check when the Staff ID is missing so attackers cannot guess valid IDs by response time.
@@ -69,6 +72,37 @@ def verify_account_status(account: UserAccount) -> UserAccount:
         detail=detail,
     )
 
+
+# Check that the selected role is actively assigned and not revoked for this staff account.
+def verify_assigned_role(
+    db: Session,
+    account: UserAccount,
+    selected_role_code: str,
+) -> Role:
+    """Reusable role-assignment gate reading ``user_roles`` and ``roles``.
+
+    Verifies that ``account`` holds an active, unrevoked ``UserRole`` record matching
+    ``selected_role_code``. Reusable for future Admin Module role management and
+    dashboard authorization without creating sessions yet.
+    """
+    normalized_code = selected_role_code.strip().upper()
+    assigned_role = db.scalar(
+        select(Role)
+        .join(UserRole, UserRole.role_id == Role.id)
+        .where(
+            UserRole.user_id == account.id,
+            UserRole.is_active.is_(True),
+            UserRole.revoked_at.is_(None),
+            Role.code == normalized_code,
+        )
+    )
+    if assigned_role is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=ROLE_MISMATCH_MESSAGE,
+        )
+    return assigned_role
+
 #list staff roles for login dropdown
 @router.get(
     "/roles",
@@ -91,34 +125,36 @@ def list_roles(db: Session = Depends(get_db)) -> list[Role]:
 @router.post(
     "/verify-credentials",
     response_model=CredentialVerifyResponse,
-    summary="Verify Staff ID, password, and active account status",
+    summary="Verify Staff ID, password, active account status, and assigned role",
 )
 def verify_credentials(
     payload: CredentialVerifyRequest,
     db: Session = Depends(get_db),
 ) -> CredentialVerifyResponse:
-    """Verify Staff ID and Argon2id password hash first, then enforce active account status."""
+    """Verify Staff ID and password first, then enforce active account status and assigned role."""
     try:
         account = verify_staff_credentials(db, payload.staff_id, payload.password)
+        if account is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=INVALID_CREDENTIALS_MESSAGE,
+            )
+
+        # Verify account status and assigned role only after valid credentials.
+        verify_account_status(account)
+        assigned_role = verify_assigned_role(db, account, payload.role_code)
     except SQLAlchemyError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Unable to verify credentials because the database is unavailable.",
         ) from exc
 
-# Always return the same generic error message for wrong Staff ID or wrong password.
-    if account is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=INVALID_CREDENTIALS_MESSAGE,
-        )
-
-    verify_account_status(account)
-
     return CredentialVerifyResponse(
         verified=True,
         staff_id=account.staff_id,
         full_name=account.full_name,
         account_status=account.status,
-        message="Staff ID, password, and active account status verified.",
+        role_code=assigned_role.code,
+        role_name=assigned_role.name,
+        message=f"Login successful. Redirecting to {assigned_role.name} Dashboard.",
     )

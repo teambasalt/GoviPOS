@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
+from datetime import datetime, timezone
+
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
@@ -14,16 +16,18 @@ from sqlalchemy.orm import Session
 from app.auth_routes import (
     INACTIVE_ACCOUNT_MESSAGE,
     INVALID_CREDENTIALS_MESSAGE,
+    ROLE_MISMATCH_MESSAGE,
     SUSPENDED_ACCOUNT_MESSAGE,
     is_account_active,
     verify_account_status,
+    verify_assigned_role,
 )
 from app.database import get_db
 from app.db.seed_roles import seed_roles
 from app.db.seed_temp_staff import seed_temp_staff
 from app.db.session import create_db_engine, create_session_factory
 from app.main import app
-from app.models.auth import UserAccount, UserStatus
+from app.models.auth import UserAccount, UserRole, UserStatus
 
 test_engine = create_db_engine("test")
 TestingSessionLocal = create_session_factory("test")
@@ -85,32 +89,74 @@ def test_client() -> Generator[TestClient, None, None]:
             app.dependency_overrides.pop(get_db, None)
 
 
-def test_verify_credentials_succeeds_for_valid_staff_id_and_password(
+def test_verify_credentials_succeeds_for_all_four_active_assigned_roles(
     test_client: TestClient,
 ) -> None:
-    """Valid Staff ID, matching password, and ACTIVE status should return HTTP 200."""
-    response = test_client.post(
-        "/auth/verify-credentials",
-        json={"staff_id": "EMP-00001", "password": _TEST_PASSWORDS["EMP-00001"]},
-    )
+    """Valid credentials, ACTIVE status, and matching assigned role should return role-specific success."""
+    expected_cases = [
+        (
+            "EMP-00001",
+            "ADMIN",
+            "Admin",
+            "Temp Admin User",
+            "Login successful. Redirecting to Admin Dashboard.",
+        ),
+        (
+            "EMP-00002",
+            "BRANCH_MANAGER",
+            "Branch Manager",
+            "Temp Branch Manager",
+            "Login successful. Redirecting to Branch Manager Dashboard.",
+        ),
+        (
+            "EMP-00003",
+            "CASHIER",
+            "Cashier",
+            "Temp Cashier User",
+            "Login successful. Redirecting to Cashier Dashboard.",
+        ),
+        (
+            "EMP-00004",
+            "INVENTORY_MANAGER",
+            "Inventory Manager",
+            "Temp Inventory Manager",
+            "Login successful. Redirecting to Inventory Manager Dashboard.",
+        ),
+    ]
 
-    assert response.status_code == 200
-    assert response.json() == {
-        "verified": True,
-        "staff_id": "EMP-00001",
-        "full_name": "Temp Admin User",
-        "account_status": "ACTIVE",
-        "message": "Staff ID, password, and active account status verified.",
-    }
+    for staff_id, role_code, role_name, full_name, expected_msg in expected_cases:
+        response = test_client.post(
+            "/auth/verify-credentials",
+            json={
+                "staff_id": staff_id,
+                "password": _TEST_PASSWORDS[staff_id],
+                "role_code": role_code,
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "verified": True,
+            "staff_id": staff_id,
+            "full_name": full_name,
+            "account_status": "ACTIVE",
+            "role_code": role_code,
+            "role_name": role_name,
+            "message": expected_msg,
+        }
 
 
-def test_verify_credentials_normalizes_lowercase_and_padded_staff_id(
+def test_verify_credentials_normalizes_lowercase_and_padded_staff_id_and_role_code(
     test_client: TestClient,
 ) -> None:
-    """Lowercase and surrounding whitespace in Staff ID should normalize before DB lookup."""
+    """Lowercase and surrounding whitespace in Staff ID and role_code should normalize cleanly."""
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "  emp-00003  ", "password": _TEST_PASSWORDS["EMP-00003"]},
+        json={
+            "staff_id": "  emp-00003  ",
+            "password": _TEST_PASSWORDS["EMP-00003"],
+            "role_code": "  cashier  ",
+        },
     )
 
     assert response.status_code == 200
@@ -118,6 +164,8 @@ def test_verify_credentials_normalizes_lowercase_and_padded_staff_id(
     assert body["verified"] is True
     assert body["staff_id"] == "EMP-00003"
     assert body["account_status"] == "ACTIVE"
+    assert body["role_code"] == "CASHIER"
+    assert body["message"] == "Login successful. Redirecting to Cashier Dashboard."
 
 
 def test_verify_credentials_returns_generic_401_for_wrong_password(
@@ -126,7 +174,7 @@ def test_verify_credentials_returns_generic_401_for_wrong_password(
     """Wrong password for an existing Staff ID should return generic HTTP 401 message."""
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-00001", "password": "WrongPassword!"},
+        json={"staff_id": "EMP-00001", "password": "WrongPassword!", "role_code": "ADMIN"},
     )
 
     assert response.status_code == 401
@@ -139,28 +187,34 @@ def test_verify_credentials_returns_identical_generic_401_for_unknown_staff_id(
     """Unknown Staff ID should return the exact same generic HTTP 401 message as wrong password."""
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-99999", "password": "SomePassword123"},
+        json={"staff_id": "EMP-99999", "password": "SomePassword123", "role_code": "ADMIN"},
     )
 
     assert response.status_code == 401
     assert response.json() == {"detail": INVALID_CREDENTIALS_MESSAGE}
 
 
-def test_verify_credentials_rejects_invalid_staff_id_format_or_empty_password(
+def test_verify_credentials_rejects_invalid_staff_id_empty_password_or_empty_role(
     test_client: TestClient,
 ) -> None:
-    """Reused Pydantic validation should reject invalid Staff ID format and empty password with 422."""
+    """Reused Pydantic validation should reject invalid Staff ID, empty password, or empty role with 422."""
     bad_format = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "USR-00001", "password": "AnyPassword"},
+        json={"staff_id": "USR-00001", "password": "AnyPassword", "role_code": "ADMIN"},
     )
     assert bad_format.status_code == 422
 
     empty_password = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-00001", "password": ""},
+        json={"staff_id": "EMP-00001", "password": "", "role_code": "ADMIN"},
     )
     assert empty_password.status_code == 422
+
+    empty_role = test_client.post(
+        "/auth/verify-credentials",
+        json={"staff_id": "EMP-00001", "password": "AnyPassword", "role_code": "   "},
+    )
+    assert empty_role.status_code == 422
 
 
 def test_verify_credentials_returns_503_when_database_unavailable() -> None:
@@ -175,7 +229,7 @@ def test_verify_credentials_returns_503_when_database_unavailable() -> None:
         with TestClient(app) as client:
             response = client.post(
                 "/auth/verify-credentials",
-                json={"staff_id": "EMP-00001", "password": "AnyPassword"},
+                json={"staff_id": "EMP-00001", "password": "AnyPassword", "role_code": "ADMIN"},
             )
     finally:
         if previous_override is not None:
@@ -200,7 +254,11 @@ def test_verify_credentials_rejects_inactive_account_with_403(
     """Valid password for an INACTIVE temporary staff account must be rejected with HTTP 403."""
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-00005", "password": _TEST_PASSWORDS["EMP-00005"]},
+        json={
+            "staff_id": "EMP-00005",
+            "password": _TEST_PASSWORDS["EMP-00005"],
+            "role_code": "CASHIER",
+        },
     )
 
     assert response.status_code == 403
@@ -222,7 +280,11 @@ def test_verify_credentials_rejects_suspended_account_with_403(
 
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-00002", "password": _TEST_PASSWORDS["EMP-00002"]},
+        json={
+            "staff_id": "EMP-00002",
+            "password": _TEST_PASSWORDS["EMP-00002"],
+            "role_code": "BRANCH_MANAGER",
+        },
     )
 
     assert response.status_code == 403
@@ -235,7 +297,7 @@ def test_verify_credentials_checks_password_before_account_status(
     """Wrong password on an INACTIVE account must still return HTTP 401 so status is not leaked."""
     response = test_client.post(
         "/auth/verify-credentials",
-        json={"staff_id": "EMP-00005", "password": "WrongPassword!"},
+        json={"staff_id": "EMP-00005", "password": "WrongPassword!", "role_code": "CASHIER"},
     )
 
     assert response.status_code == 401
@@ -268,3 +330,74 @@ def test_reusable_account_status_helpers_support_future_admin_status_changes() -
         verify_account_status(account)
     assert suspended_exc.value.status_code == 403
     assert suspended_exc.value.detail == SUSPENDED_ACCOUNT_MESSAGE
+
+
+# --- Assigned Role Verification & Temporary Login Success Feedback Tests ---
+
+
+def test_verify_credentials_rejects_mismatched_selected_role_with_403(
+    test_client: TestClient,
+) -> None:
+    """Selecting a role not assigned to the staff account in user_roles must return HTTP 403."""
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={
+            "staff_id": "EMP-00003",
+            "password": _TEST_PASSWORDS["EMP-00003"],
+            "role_code": "ADMIN",
+        },
+    )
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": ROLE_MISMATCH_MESSAGE}
+
+
+def test_verify_credentials_rejects_revoked_role_assignment_with_403(
+    test_client: TestClient,
+) -> None:
+    """Revoked or inactive user_roles entries must be rejected cleanly by verify_assigned_role."""
+    with TestingSessionLocal() as session:
+        account = session.scalar(
+            select(UserAccount).where(UserAccount.staff_id == "EMP-00004")
+        )
+        assert account is not None
+        assignment = session.scalar(
+            select(UserRole).where(UserRole.user_id == account.id)
+        )
+        assert assignment is not None
+        assignment.is_active = False
+        assignment.revoked_at = datetime.now(timezone.utc)
+        session.commit()
+
+        with pytest.raises(HTTPException) as exc_info:
+            verify_assigned_role(session, account, "INVENTORY_MANAGER")
+        assert exc_info.value.status_code == 403
+        assert exc_info.value.detail == ROLE_MISMATCH_MESSAGE
+
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={
+            "staff_id": "EMP-00004",
+            "password": _TEST_PASSWORDS["EMP-00004"],
+            "role_code": "INVENTORY_MANAGER",
+        },
+    )
+    assert response.status_code == 403
+    assert response.json() == {"detail": ROLE_MISMATCH_MESSAGE}
+
+
+def test_verify_credentials_checks_account_status_before_assigned_role(
+    test_client: TestClient,
+) -> None:
+    """An INACTIVE account submitting a mismatched role must receive the inactive error first."""
+    response = test_client.post(
+        "/auth/verify-credentials",
+        json={
+            "staff_id": "EMP-00005",
+            "password": _TEST_PASSWORDS["EMP-00005"],
+            "role_code": "ADMIN",
+        },
+    )
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": INACTIVE_ACCOUNT_MESSAGE}

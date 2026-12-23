@@ -63,10 +63,11 @@ class StaffIdInput(BaseModel):
 
 
 class CredentialVerifyRequest(BaseModel):
-    """Request body schema for verifying Staff ID and password credentials."""
+    """Request body schema for verifying Staff ID, password, account status, and assigned role."""
 
     staff_id: str
     password: str
+    role_code: str
 
     @field_validator("staff_id", mode="before")
     @classmethod
@@ -80,14 +81,24 @@ class CredentialVerifyRequest(BaseModel):
             raise ValueError("Please enter your password.")
         return value
 
+    # Normalize the selected role code so role matching against roles.code is consistent.
+    @field_validator("role_code", mode="before")
+    @classmethod
+    def validate_role_code(cls, value: object) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Please select your assigned staff role.")
+        return value.strip().upper()
+
 
 class CredentialVerifyResponse(BaseModel):
-    """Response body schema returned when Staff ID, password, and active account status match."""
+    """Response body schema returned when credentials, active status, and assigned role match."""
 
     verified: bool
     staff_id: str
     full_name: str
     account_status: UserStatus
+    role_code: str
+    role_name: str
     message: str
 
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
