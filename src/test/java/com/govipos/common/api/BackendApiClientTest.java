@@ -261,7 +261,7 @@ class BackendApiClientTest {
             assertTrue(body.contains("\"password\":\"TempPass#1\""));
 
             sendJson(exchange, 200, """
-                    {"verified":true,"staff_id":"EMP-00001","full_name":"Temp Admin User","message":"Staff ID and password verified."}""");
+                    {"verified":true,"staff_id":"EMP-00001","full_name":"Temp Admin User","account_status":"ACTIVE","message":"Staff ID, password, and active account status verified."}""");
         });
 
         BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
@@ -272,7 +272,35 @@ class BackendApiClientTest {
         assertTrue(response.verified());
         assertEquals("EMP-00001", response.staffId());
         assertEquals("Temp Admin User", response.fullName());
-        assertEquals("Staff ID and password verified.", response.message());
+        assertEquals("ACTIVE", response.accountStatus());
+        assertTrue(response.isActive());
+        assertEquals("Staff ID, password, and active account status verified.", response.message());
+    }
+
+    @Test
+    void verifyCredentialsAsyncTranslates403InactiveAccountToForbiddenApiException() throws IOException {
+        // Confirm HTTP 403 from an inactive account is converted into an ApiException with the backend detail text.
+        String baseUrl = startServer("/auth/verify-credentials", exchange ->
+                sendJson(
+                        exchange,
+                        403,
+                        "{\"detail\":\"Your staff account is inactive. Please contact an administrator.\"}"
+                )
+        );
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.verifyCredentialsAsync("EMP-00005", "InactiveCashierTemp#05").join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
+        assertEquals(403, apiEx.getStatusCode());
+        assertEquals(
+                "Your staff account is inactive. Please contact an administrator.",
+                apiEx.getMessage()
+        );
     }
 
     @Test

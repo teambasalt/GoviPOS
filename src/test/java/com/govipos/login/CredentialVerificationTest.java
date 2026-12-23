@@ -67,7 +67,8 @@ class CredentialVerificationTest {
                                 true,
                                 staffId,
                                 "Temp Admin User",
-                                "Staff ID and password verified."
+                                "ACTIVE",
+                                "Staff ID, password, and active account status verified."
                         )
                 );
             });
@@ -98,7 +99,92 @@ class CredentialVerificationTest {
             assertFalse(signIn.isDisabled());
             assertTrue(feedback.isVisible());
             assertTrue(feedback.getStyleClass().contains("feedback-info"));
-            assertTrue(feedback.getText().contains("Credentials verified for EMP-00001"));
+            assertTrue(feedback.getText().contains("Credentials and active account status verified for EMP-00001"));
+        });
+    }
+
+    @Test
+    void inactiveAccount403DisplaysRejectionErrorAndBlocksSignIn() throws Exception {
+        // Simulate an INACTIVE account rejected by the backend with HTTP 403 Forbidden.
+        String inactiveMsg = "Your staff account is inactive. Please contact an administrator.";
+
+        LoadedView view = runOnFxThreadAndReturn(() -> {
+            LoadedView loaded = loadLoginView();
+            loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
+            loaded.controller.setCredentialVerifier((staffId, password) ->
+                    CompletableFuture.failedFuture(ApiException.httpError(403, inactiveMsg))
+            );
+            loaded.controller.loadRolesAsync();
+            return loaded;
+        });
+
+        runOnFxThread(() -> {
+            @SuppressWarnings("unchecked")
+            ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
+            TextField staffId = (TextField) view.root.lookup("#staffIdField");
+            PasswordField password = (PasswordField) view.root.lookup("#passwordField");
+            Button signIn = (Button) view.root.lookup("#signInButton");
+
+            combo.setValue(SAMPLE_ROLES.get(2));
+            staffId.setText("EMP-00005");
+            password.setText("InactiveCashierTemp#05");
+            signIn.fire();
+        });
+
+        runOnFxThread(() -> {
+            Button signIn = (Button) view.root.lookup("#signInButton");
+            Label feedback = (Label) view.root.lookup("#feedbackLabel");
+
+            assertFalse(signIn.isDisabled());
+            assertTrue(feedback.isVisible());
+            assertTrue(feedback.getStyleClass().contains("feedback-error"));
+            assertEquals(inactiveMsg, feedback.getText());
+        });
+    }
+
+    @Test
+    void nonActiveAccountStatusInResponseIsRejectedDefensively() throws Exception {
+        // Ensure the frontend also rejects any non-ACTIVE status even if returned in a 200 payload.
+        LoadedView view = runOnFxThreadAndReturn(() -> {
+            LoadedView loaded = loadLoginView();
+            loaded.controller.setRoleLoader(() -> CompletableFuture.completedFuture(SAMPLE_ROLES));
+            loaded.controller.setCredentialVerifier((staffId, password) ->
+                    CompletableFuture.completedFuture(
+                            new CredentialVerificationResponse(
+                                    true,
+                                    staffId,
+                                    "Temp Inactive Cashier",
+                                    "INACTIVE",
+                                    "Unexpected payload"
+                            )
+                    )
+            );
+            loaded.controller.loadRolesAsync();
+            return loaded;
+        });
+
+        runOnFxThread(() -> {
+            @SuppressWarnings("unchecked")
+            ComboBox<RoleOption> combo = (ComboBox<RoleOption>) view.root.lookup("#roleComboBox");
+            TextField staffId = (TextField) view.root.lookup("#staffIdField");
+            PasswordField password = (PasswordField) view.root.lookup("#passwordField");
+            Button signIn = (Button) view.root.lookup("#signInButton");
+
+            combo.setValue(SAMPLE_ROLES.get(2));
+            staffId.setText("EMP-00005");
+            password.setText("InactiveCashierTemp#05");
+            signIn.fire();
+        });
+
+        runOnFxThread(() -> {
+            Label feedback = (Label) view.root.lookup("#feedbackLabel");
+
+            assertTrue(feedback.isVisible());
+            assertTrue(feedback.getStyleClass().contains("feedback-error"));
+            assertEquals(
+                    "Your staff account is not permitted to sign in. Please contact an administrator.",
+                    feedback.getText()
+            );
         });
     }
 

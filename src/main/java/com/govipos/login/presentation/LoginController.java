@@ -403,6 +403,13 @@ public class LoginController {
                 (passwordVisible ? visiblePasswordField : passwordField).requestFocus();
                 return;
             }
+            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 403) { // Block sign-in and show the backend message when the account is inactive or suspended.
+                String rejectionMessage = (apiEx.getMessage() != null && !apiEx.getMessage().isBlank())
+                        ? apiEx.getMessage()
+                        : "Your staff account is not permitted to sign in. Please contact an administrator.";
+                showFeedback(rejectionMessage, true);
+                return;
+            }
             showFeedback(resolveBackendErrorMessage(error), true);
             return;
         }
@@ -412,12 +419,21 @@ public class LoginController {
             return;
         }
 
+        // Allow only ACTIVE staff accounts to move forward to the next login verification step.
+        if (!response.isActive()) {
+            showFeedback(
+                    "Your staff account is not permitted to sign in. Please contact an administrator.",
+                    true
+            );
+            return;
+        }
+
         String verifiedName = (response.fullName() != null && !response.fullName().isBlank())
                 ? " (" + response.fullName() + ")"
                 : "";
         showFeedback(
-                "Credentials verified for " + response.staffId() + verifiedName
-                        + ". Account status and role verification will be completed in the next phase.",
+                "Credentials and active account status verified for " + response.staffId() + verifiedName
+                        + ". Assigned role verification will be completed in the next phase.",
                 false
         );
     }
