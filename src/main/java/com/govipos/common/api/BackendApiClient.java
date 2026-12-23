@@ -1,10 +1,12 @@
 package com.govipos.common.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.RoleOption;
 import java.io.IOException;
 import java.net.ConnectException;
@@ -70,6 +72,20 @@ public class BackendApiClient {
     public CompletableFuture<List<RoleOption>> fetchRolesAsync() {
         return getAsync("/auth/roles", new TypeReference<List<RoleOption>>() {})
                 .thenApply(roles -> roles == null ? List.of() : List.copyOf(roles));
+    }
+
+    /**
+     * Verifies a Staff ID and password asynchronously against {@code POST /auth/verify-credentials}.
+     */
+    public CompletableFuture<CredentialVerificationResponse> verifyCredentialsAsync(
+            String staffId,
+            String password
+    ) {
+        return postAsync(
+                "/auth/verify-credentials",
+                new CredentialVerifyPayload(staffId, password),
+                CredentialVerificationResponse.class
+        );
     }
 
     /**
@@ -216,6 +232,11 @@ public class BackendApiClient {
         return new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
+
+    private record CredentialVerifyPayload(
+            @JsonProperty("staff_id") String staffId,
+            @JsonProperty("password") String password
+    ) {}
 
     @FunctionalInterface
     private interface ResponseParser<T> {

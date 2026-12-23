@@ -61,12 +61,13 @@ public class LoginApp {
             FXMLLoader loader = new FXMLLoader(fxmlUrl);
             Parent root = loader.load();
 
-            // Get the login controller and configure backend health and role loaders
+            // Get the login controller and configure backend health, role, and credential verification loaders
             LoginController controller = loader.getController();
             if (controller != null) {
                 BackendApiClient apiClient = new BackendApiClient();
                 controller.setHealthChecker(apiClient::checkHealthAsync);
                 controller.setRoleLoader(apiClient::fetchRolesAsync);
+                controller.setCredentialVerifier(apiClient::verifyCredentialsAsync);
             }
 
             Scene scene = new Scene(root, 1200, 720);

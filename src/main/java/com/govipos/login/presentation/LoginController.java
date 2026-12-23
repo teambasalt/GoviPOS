@@ -3,9 +3,11 @@ package com.govipos.login.presentation;
 import com.govipos.common.api.ApiException;
 import com.govipos.common.api.HealthCheckResponse;
 import com.govipos.login.application.port.BackendHealthChecker;
+import com.govipos.login.application.port.CredentialVerifier;
 import com.govipos.login.application.port.LoginAuthenticator;
 import com.govipos.login.application.port.LoginAuthenticator.LoginResult;
 import com.govipos.login.application.port.RoleLoader;
+import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.LoginRequest;
 import com.govipos.login.domain.model.RoleOption;
 import java.util.List;
@@ -81,6 +83,8 @@ public class LoginController {
     private LoginAuthenticator authenticator = LoginController::defaultFrontendPreviewAuth;
     private BackendHealthChecker healthChecker;
     private RoleLoader roleLoader;
+    private CredentialVerifier credentialVerifier;
+    private boolean verificationInProgress = false;
 
     private RoleOption selectedRole;
     private RoleLoadState roleLoadState = RoleLoadState.NOT_STARTED;
@@ -115,6 +119,17 @@ public class LoginController {
      */
     public void setRoleLoader(RoleLoader roleLoader) {
         this.roleLoader = Objects.requireNonNull(roleLoader, "roleLoader must not be null");
+    }
+
+    /**
+     * Injects a non-blocking {@link CredentialVerifier} used to verify Staff ID and
+     * password against {@code POST /auth/verify-credentials}.
+     */
+    public void setCredentialVerifier(CredentialVerifier credentialVerifier) {
+        this.credentialVerifier = Objects.requireNonNull(
+                credentialVerifier,
+                "credentialVerifier must not be null"
+        );
     }
 
     /**
@@ -326,6 +341,9 @@ public class LoginController {
      */
     @FXML
     private void onSignIn() {
+        if (verificationInProgress) {
+            return;
+        }
         if (roleLoadState == RoleLoadState.LOADING) {
             showFeedback("Staff roles are still loading. Please wait a moment.", true);
             return;
@@ -353,8 +371,55 @@ public class LoginController {
             return;
         }
 
+        if (credentialVerifier != null) {
+            verificationInProgress = true;
+            signInButton.setDisable(true);
+            credentialVerifier
+                    .verifyCredentialsAsync(request.normalizedStaffId(), request.password())
+                    .whenComplete((response, error) -> Platform.runLater(
+                            () -> handleCredentialVerificationResult(response, error)
+                    ));
+            return;
+        }
+
         LoginResult result = authenticator.authenticate(request);
         showFeedback(result.message(), !result.authenticated());
+    }
+
+    private void handleCredentialVerificationResult(
+            CredentialVerificationResponse response,
+            Throwable error
+    ) {
+        verificationInProgress = false;
+        signInButton.setDisable(false);
+
+        if (error != null) {
+            Throwable cause = error;
+            while (cause instanceof CompletionException && cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 401) { // Show a generic error message when Staff ID or password is incorrect.
+                showFeedback("Invalid Staff ID or password", true);
+                (passwordVisible ? visiblePasswordField : passwordField).requestFocus();
+                return;
+            }
+            showFeedback(resolveBackendErrorMessage(error), true);
+            return;
+        }
+
+        if (response == null || !response.verified()) {
+            showFeedback("Invalid Staff ID or password", true);
+            return;
+        }
+
+        String verifiedName = (response.fullName() != null && !response.fullName().isBlank())
+                ? " (" + response.fullName() + ")"
+                : "";
+        showFeedback(
+                "Credentials verified for " + response.staffId() + verifiedName
+                        + ". Account status and role verification will be completed in the next phase.",
+                false
+        );
     }
 
     private void focusFirstInvalidField(LoginRequest request) {

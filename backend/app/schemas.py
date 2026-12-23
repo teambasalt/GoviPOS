@@ -59,6 +59,34 @@ class StaffIdInput(BaseModel):
     def validate_staff_id(cls, value: object) -> str:
         return validate_staff_id_value(value)  # type: ignore[arg-type]
 
+
+class CredentialVerifyRequest(BaseModel):
+    """Request body schema for verifying Staff ID and password credentials."""
+
+    staff_id: str
+    password: str
+
+    @field_validator("staff_id", mode="before")
+    @classmethod
+    def validate_staff_id(cls, value: object) -> str:
+        return validate_staff_id_value(value)  # type: ignore[arg-type]
+
+    @field_validator("password", mode="before")
+    @classmethod
+    def validate_password(cls, value: object) -> str:
+        if not isinstance(value, str) or not value:
+            raise ValueError("Please enter your password.")
+        return value
+
+
+class CredentialVerifyResponse(BaseModel):
+    """Response body schema returned when Staff ID and password match."""
+
+    verified: bool
+    staff_id: str
+    full_name: str
+    message: str
+
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
 _SL_PHONE_REGEX = re.compile(r"^(?:0\d{9}|\+94\d{9})$")
 

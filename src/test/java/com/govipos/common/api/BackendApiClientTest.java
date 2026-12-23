@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.RoleOption;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -246,6 +247,75 @@ class BackendApiClientTest {
 
         ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
         assertEquals(ApiException.ErrorType.SERIALIZATION_ERROR, apiEx.getErrorType());
+    }
+
+    @Test
+    void verifyCredentialsAsyncSendsJsonPayloadAndParsesSuccessResponse() throws IOException {
+        String baseUrl = startServer("/auth/verify-credentials", exchange -> {
+            assertEquals("POST", exchange.getRequestMethod());
+            String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+            assertTrue(contentType != null && contentType.startsWith("application/json"));
+
+            String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(body.contains("\"staff_id\":\"EMP-00001\""));
+            assertTrue(body.contains("\"password\":\"TempPass#1\""));
+
+            sendJson(exchange, 200, """
+                    {"verified":true,"staff_id":"EMP-00001","full_name":"Temp Admin User","message":"Staff ID and password verified."}""");
+        });
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CredentialVerificationResponse response = client
+                .verifyCredentialsAsync("EMP-00001", "TempPass#1")
+                .join();
+
+        assertTrue(response.verified());
+        assertEquals("EMP-00001", response.staffId());
+        assertEquals("Temp Admin User", response.fullName());
+        assertEquals("Staff ID and password verified.", response.message());
+    }
+
+    @Test
+    void verifyCredentialsAsyncTranslates401ToGenericInvalidCredentialsError() throws IOException {
+        String baseUrl = startServer("/auth/verify-credentials", exchange ->
+                sendJson(exchange, 401, "{\"detail\":\"Invalid Staff ID or password\"}")
+        );
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.verifyCredentialsAsync("EMP-00001", "WrongPass").join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
+        assertEquals(401, apiEx.getStatusCode());
+        assertEquals("Invalid Staff ID or password", apiEx.getMessage());
+    }
+
+    @Test
+    void verifyCredentialsAsyncTranslates503DatabaseErrorToHttpApiException() throws IOException {
+        String baseUrl = startServer("/auth/verify-credentials", exchange ->
+                sendJson(
+                        exchange,
+                        503,
+                        "{\"detail\":\"Unable to verify credentials because the database is unavailable.\"}"
+                )
+        );
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.verifyCredentialsAsync("EMP-00001", "TempPass#1").join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
+        assertEquals(503, apiEx.getStatusCode());
+        assertEquals(
+                "Unable to verify credentials because the database is unavailable.",
+                apiEx.getMessage()
+        );
     }
 
     private String startServer(String path, ExchangeHandler handler) throws IOException {
