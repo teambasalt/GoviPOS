@@ -1,7 +1,9 @@
 package com.govipos.login.domain.model;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.regex.Pattern;
 
 /**
  * Immutable data transfer record representing a staff login form submission.
@@ -12,7 +14,7 @@ import java.util.OptionalInt;
  *
  * @param selectedRole    dynamically loaded database role option selected in the dropdown
  * @param role            matching GoviPOS staff role enum (if mapped)
- * @param staffId         trimmed staff identifier (e.g., {@code EMP-84021})
+ * @param staffId         staff identifier (normalized to uppercase, e.g., {@code EMP-84021})
  * @param password        entered staff password (never logged in plain text)
  * @param rememberProfile whether the user opted to remember this staff profile locally
  */
@@ -23,6 +25,12 @@ public record LoginRequest(
         String password,
         boolean rememberProfile
 ) {
+
+    /** Maximum Staff ID length matching {@code user_accounts.staff_id VARCHAR(50)}. */
+    public static final int MAX_STAFF_ID_LENGTH = 50;
+
+    private static final Pattern INTERNAL_WHITESPACE_PATTERN = Pattern.compile("\\s");
+    private static final Pattern STAFF_ID_PATTERN = Pattern.compile("^EMP-\\d{5}$");
 
     /**
      * Creates a login request from a dynamically loaded {@link RoleOption}.
@@ -66,7 +74,41 @@ public record LoginRequest(
     }
 
     /**
-     * Validates that all required login fields (role, Staff ID, and password) are provided.
+     * Validates the Staff ID input for empty values, internal whitespace, maximum length,
+     * and the canonical GoviPOS format ({@code EMP-12345}).
+     *
+     * @return an {@link Optional} containing a user-facing validation message if invalid,
+     *         or {@link Optional#empty()} when the Staff ID is valid
+     */
+    public Optional<String> validateStaffId() {
+        if (staffId == null) {
+            return Optional.of("Please enter your Staff ID.");
+        }
+
+        String trimmed = staffId.trim();
+        if (trimmed.isEmpty()) {
+            return Optional.of("Please enter your Staff ID.");
+        }
+
+        if (INTERNAL_WHITESPACE_PATTERN.matcher(trimmed).find()) {
+            return Optional.of("Staff ID cannot contain spaces.");
+        }
+
+        if (trimmed.length() > MAX_STAFF_ID_LENGTH) {
+            return Optional.of("Staff ID must be 50 characters or fewer.");
+        }
+
+        String normalized = trimmed.toUpperCase(Locale.ROOT);
+        if (!STAFF_ID_PATTERN.matcher(normalized).matches()) {
+            return Optional.of("Staff ID must follow the format EMP-12345.");
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * Validates that all required login fields (role, Staff ID, and password) are provided
+     * and conform to expected input rules.
      *
      * @return an {@link Optional} containing a user-facing validation message if invalid,
      *         or {@link Optional#empty()} when all fields are valid
@@ -76,8 +118,9 @@ public record LoginRequest(
         if (roleError.isPresent()) {
             return roleError;
         }
-        if (staffId == null || staffId.trim().isEmpty()) {
-            return Optional.of("Please enter your Staff ID.");
+        Optional<String> staffIdError = validateStaffId();
+        if (staffIdError.isPresent()) {
+            return staffIdError;
         }
         if (password == null || password.isEmpty()) {
             return Optional.of("Please enter your password.");
@@ -113,9 +156,10 @@ public record LoginRequest(
     }
 
     /**
-     * Returns the Staff ID normalized with leading and trailing whitespace removed.
+     * Returns the Staff ID normalized by trimming surrounding whitespace and converting
+     * to uppercase using {@link Locale#ROOT}.
      */
     public String normalizedStaffId() {
-        return staffId == null ? "" : staffId.trim();
+        return staffId == null ? "" : staffId.trim().toUpperCase(Locale.ROOT);
     }
 }

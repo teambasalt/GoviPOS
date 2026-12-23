@@ -360,7 +360,7 @@ public class LoginController {
     private void focusFirstInvalidField(LoginRequest request) {
         if (request.validateRoleSelection().isPresent()) {
             roleComboBox.requestFocus();
-        } else if (request.normalizedStaffId().isEmpty()) {
+        } else if (request.validateStaffId().isPresent()) {
             staffIdField.requestFocus();
         } else if (request.password() == null || request.password().isEmpty()) {
             (passwordVisible ? visiblePasswordField : passwordField).requestFocus();

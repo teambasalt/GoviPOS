@@ -21,6 +21,44 @@ class RoleResponse(BaseModel):
     code: str
     name: str
 
+
+MAX_STAFF_ID_LENGTH = 50  
+_INTERNAL_WHITESPACE_REGEX = re.compile(r"\s")
+_STAFF_ID_REGEX = re.compile(r"^EMP-\d{5}$", re.ASCII)# Staff ID must start with "EMP-" followed by exactly 5 digits.
+
+
+def validate_staff_id_value(value: str) -> str:
+    """Validate and normalize a Staff ID using the canonical GoviPOS format (EMP-12345)."""
+    if value is None:
+        raise ValueError("Please enter your Staff ID.")
+    if not isinstance(value, str):
+        raise ValueError("Staff ID must follow the format EMP-12345.")
+
+    trimmed = value.strip()
+    if not trimmed:
+        raise ValueError("Please enter your Staff ID.")
+    if _INTERNAL_WHITESPACE_REGEX.search(trimmed):
+        raise ValueError("Staff ID cannot contain spaces.")
+    if len(trimmed) > MAX_STAFF_ID_LENGTH:
+        raise ValueError("Staff ID must be 50 characters or fewer.")
+
+    normalized = trimmed.upper()
+    if not _STAFF_ID_REGEX.match(normalized):
+        raise ValueError("Staff ID must follow the format EMP-12345.")
+
+    return normalized
+
+# Shared Pydantic model for validating Staff ID inputs across future auth endpoints.
+class StaffIdInput(BaseModel):
+    """Reusable request schema validating Staff ID input format and normalization."""
+
+    staff_id: str
+
+    @field_validator("staff_id", mode="before")
+    @classmethod
+    def validate_staff_id(cls, value: object) -> str:
+        return validate_staff_id_value(value)  # type: ignore[arg-type]
+
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
 _SL_PHONE_REGEX = re.compile(r"^(?:0\d{9}|\+94\d{9})$")
 
