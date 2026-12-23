@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.govipos.login.domain.model.RoleOption;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.http.HttpClient;
@@ -13,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -60,6 +62,14 @@ public class BackendApiClient {
      */
     public CompletableFuture<HealthCheckResponse> checkHealthAsync() {
         return getAsync("/health", HealthCheckResponse.class);
+    }
+
+    /**
+     * Fetches the available staff roles asynchronously from {@code GET /auth/roles}.
+     */
+    public CompletableFuture<List<RoleOption>> fetchRolesAsync() {
+        return getAsync("/auth/roles", new TypeReference<List<RoleOption>>() {})
+                .thenApply(roles -> roles == null ? List.of() : List.copyOf(roles));
     }
 
     /**

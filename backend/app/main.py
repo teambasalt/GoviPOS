@@ -3,6 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth_routes import router as auth_router
 from app.database import get_db
 from app.routes import router as suppliers_router
 from app.schemas import HealthResponse
@@ -15,6 +16,7 @@ app = FastAPI(
 )
 
 app.include_router(suppliers_router)
+app.include_router(auth_router)
 
 # Health check endpoint for the backend and database
 @app.get(

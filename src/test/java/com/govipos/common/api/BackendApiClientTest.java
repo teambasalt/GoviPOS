@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.govipos.login.domain.model.RoleOption;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -175,6 +176,76 @@ class BackendApiClientTest {
         ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
         assertEquals(ApiException.ErrorType.TIMEOUT, apiEx.getErrorType());
         assertTrue(apiEx.getMessage().toLowerCase().contains("timed out"));
+    }
+
+    @Test
+    void fetchRolesAsyncParsesRoleListJsonResponse() throws IOException {
+        String baseUrl = startServer("/auth/roles", exchange -> {
+            assertEquals("GET", exchange.getRequestMethod());
+            sendJson(exchange, 200, """
+                    [
+                      {"id":1,"code":"ADMIN","name":"Admin"},
+                      {"id":2,"code":"BRANCH_MANAGER","name":"Branch Manager"},
+                      {"id":3,"code":"CASHIER","name":"Cashier"},
+                      {"id":4,"code":"INVENTORY_MANAGER","name":"Inventory Manager"}
+                    ]""");
+        });
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        List<RoleOption> roles = client.fetchRolesAsync().join();
+
+        assertEquals(4, roles.size());
+        assertEquals(new RoleOption(1, "ADMIN", "Admin"), roles.get(0));
+        assertEquals(new RoleOption(3, "CASHIER", "Cashier"), roles.get(2));
+    }
+
+    @Test
+    void fetchRolesAsyncHandlesEmptyRoleList() throws IOException {
+        String baseUrl = startServer("/auth/roles", exchange -> sendJson(exchange, 200, "[]"));
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        List<RoleOption> roles = client.fetchRolesAsync().join();
+
+        assertTrue(roles.isEmpty());
+    }
+
+    @Test
+    void fetchRolesAsyncTranslates503DatabaseErrorToHttpApiException() throws IOException {
+        String baseUrl = startServer("/auth/roles", exchange ->
+                sendJson(
+                        exchange,
+                        503,
+                        "{\"detail\":\"Unable to load staff roles because the database is unavailable.\"}"
+                )
+        );
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.fetchRolesAsync().join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.HTTP_ERROR, apiEx.getErrorType());
+        assertEquals(503, apiEx.getStatusCode());
+        assertEquals(
+                "Unable to load staff roles because the database is unavailable.",
+                apiEx.getMessage()
+        );
+    }
+
+    @Test
+    void fetchRolesAsyncTranslatesMalformedJsonToSerializationError() throws IOException {
+        String baseUrl = startServer("/auth/roles", exchange -> sendJson(exchange, 200, "{not-valid-json"));
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl));
+        CompletionException thrown = assertThrows(
+                CompletionException.class,
+                () -> client.fetchRolesAsync().join()
+        );
+
+        ApiException apiEx = assertInstanceOf(ApiException.class, thrown.getCause());
+        assertEquals(ApiException.ErrorType.SERIALIZATION_ERROR, apiEx.getErrorType());
     }
 
     private String startServer(String path, ExchangeHandler handler) throws IOException {

@@ -5,10 +5,13 @@ import com.govipos.common.api.HealthCheckResponse;
 import com.govipos.login.application.port.BackendHealthChecker;
 import com.govipos.login.application.port.LoginAuthenticator;
 import com.govipos.login.application.port.LoginAuthenticator.LoginResult;
+import com.govipos.login.application.port.RoleLoader;
 import com.govipos.login.domain.model.LoginRequest;
-import com.govipos.login.domain.model.StaffRole;
+import com.govipos.login.domain.model.RoleOption;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -27,11 +30,9 @@ import javafx.scene.shape.SVGPath;
 /**
  * JavaFX Controller for the GoviPOS Staff Account Login screen.
  *
- * <p>Handles role dropdown population, masked/visible password toggling,
- * remember-profile state, and client-side form validation. Authentication
- * execution is delegated to an injectable {@link LoginAuthenticator} so
- * database/backend authentication can be wired in a later milestone without
- * modifying the UI layer.
+ * <p>Handles asynchronous role dropdown loading from the backend API, role selection
+ * capture ({@code id} and {@code code}), masked/visible password toggling, remember-profile
+ * state, and client-side form validation.
  */
 public class LoginController {
 
@@ -49,7 +50,23 @@ public class LoginController {
     private static final String FEEDBACK_ERROR_CLASS = "feedback-error";
     private static final String FEEDBACK_INFO_CLASS = "feedback-info";
 
-    @FXML private ComboBox<StaffRole> roleComboBox;
+    private static final String PROMPT_SELECT_ROLE = "Select role";
+    private static final String PROMPT_LOADING_ROLES = "Loading roles...";
+    private static final String PROMPT_NO_ROLES = "No roles available";
+    private static final String PROMPT_ROLES_UNAVAILABLE = "Roles unavailable";
+
+    private static final String EMPTY_ROLES_MESSAGE =
+            "No staff roles are available in the database. Please run the role seeding script.";
+
+    private enum RoleLoadState {
+        NOT_STARTED,
+        LOADING,
+        LOADED,
+        EMPTY,
+        ERROR
+    }
+
+    @FXML private ComboBox<RoleOption> roleComboBox;
     @FXML private TextField staffIdField;
     @FXML private HBox passwordContainer;
     @FXML private PasswordField passwordField;
@@ -63,6 +80,11 @@ public class LoginController {
     private boolean passwordVisible = false;
     private LoginAuthenticator authenticator = LoginController::defaultFrontendPreviewAuth;
     private BackendHealthChecker healthChecker;
+    private RoleLoader roleLoader;
+
+    private RoleOption selectedRole;
+    private RoleLoadState roleLoadState = RoleLoadState.NOT_STARTED;
+    private String lastRoleLoadErrorMessage = "";
 
     @FXML
     private void initialize() {
@@ -73,10 +95,7 @@ public class LoginController {
     }
 
     /**
-     * Injects a custom {@link LoginAuthenticator} implementation (e.g., SQLite/PostgreSQL
-     * authentication service in a future milestone or a test double).
-     *
-     * @param authenticator non-null authentication handler
+     * Injects a custom {@link LoginAuthenticator} implementation.
      */
     public void setAuthenticator(LoginAuthenticator authenticator) {
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator must not be null");
@@ -85,11 +104,38 @@ public class LoginController {
     /**
      * Injects a non-blocking {@link BackendHealthChecker} used to verify backend and
      * database connectivity on startup without blocking the JavaFX UI thread.
-     *
-     * @param healthChecker non-null backend health checker
      */
     public void setHealthChecker(BackendHealthChecker healthChecker) {
         this.healthChecker = Objects.requireNonNull(healthChecker, "healthChecker must not be null");
+    }
+
+    /**
+     * Injects a non-blocking {@link RoleLoader} used to populate the role selector
+     * dynamically from {@code GET /auth/roles}.
+     */
+    public void setRoleLoader(RoleLoader roleLoader) {
+        this.roleLoader = Objects.requireNonNull(roleLoader, "roleLoader must not be null");
+    }
+
+    /**
+     * Returns the currently selected {@link RoleOption}, if one is chosen.
+     */
+    public Optional<RoleOption> getSelectedRole() {
+        return Optional.ofNullable(selectedRole);
+    }
+
+    /**
+     * Returns the database ID of the currently selected role for future authentication.
+     */
+    public OptionalInt getSelectedRoleId() {
+        return selectedRole == null ? OptionalInt.empty() : OptionalInt.of(selectedRole.id());
+    }
+
+    /**
+     * Returns the unique code (e.g., {@code ADMIN}, {@code CASHIER}) of the selected role.
+     */
+    public Optional<String> getSelectedRoleCode() {
+        return selectedRole == null ? Optional.empty() : Optional.of(selectedRole.code());
     }
 
     /**
@@ -104,7 +150,7 @@ public class LoginController {
         healthChecker.checkHealthAsync().whenComplete((HealthCheckResponse health, Throwable error) ->
                 Platform.runLater(() -> {
                     if (error != null) {
-                        showFeedback(resolveConnectivityErrorMessage(error), true);
+                        showFeedback(resolveBackendErrorMessage(error), true);
                     } else if (health == null || !health.isHealthy()) {
                         showFeedback("GoviPOS backend database is currently unavailable.", true);
                     }
@@ -112,7 +158,57 @@ public class LoginController {
         );
     }
 
-    private static String resolveConnectivityErrorMessage(Throwable error) {
+    /**
+     * Fetches staff roles asynchronously from the backend API and updates the role dropdown
+     * on the JavaFX Application Thread without freezing the UI.
+     */
+    public void loadRolesAsync() {
+        if (roleLoader == null) {
+            return;
+        }
+
+        roleLoadState = RoleLoadState.LOADING;
+        selectedRole = null;
+        roleComboBox.getSelectionModel().clearSelection();
+        roleComboBox.getItems().clear();
+        roleComboBox.setDisable(true);
+        roleComboBox.setPromptText(PROMPT_LOADING_ROLES);
+
+        // Update the JavaFX dropdown on the UI thread when the background API request finishes.
+        roleLoader.loadRolesAsync().whenComplete((List<RoleOption> roles, Throwable error) ->
+                Platform.runLater(() -> applyLoadedRoles(roles, error))
+        );
+    }
+
+    private void applyLoadedRoles(List<RoleOption> roles, Throwable error) {
+        if (error != null) {
+            roleLoadState = RoleLoadState.ERROR;
+            lastRoleLoadErrorMessage = resolveBackendErrorMessage(error);
+            roleComboBox.getItems().clear();
+            roleComboBox.setDisable(true);
+            roleComboBox.setPromptText(PROMPT_ROLES_UNAVAILABLE);
+            showFeedback(lastRoleLoadErrorMessage, true);
+            return;
+        }
+
+        if (roles == null || roles.isEmpty()) {
+            roleLoadState = RoleLoadState.EMPTY;
+            lastRoleLoadErrorMessage = EMPTY_ROLES_MESSAGE;
+            roleComboBox.getItems().clear();
+            roleComboBox.setDisable(true);
+            roleComboBox.setPromptText(PROMPT_NO_ROLES);
+            showFeedback(EMPTY_ROLES_MESSAGE, true);
+            return;
+        }
+
+        roleLoadState = RoleLoadState.LOADED;
+        lastRoleLoadErrorMessage = "";
+        roleComboBox.setItems(FXCollections.observableArrayList(roles));
+        roleComboBox.setPromptText(PROMPT_SELECT_ROLE);
+        roleComboBox.setDisable(false);
+    }
+
+    private static String resolveBackendErrorMessage(Throwable error) {
         Throwable cause = error;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
@@ -124,22 +220,36 @@ public class LoginController {
     }
 
     /**
-     * Populates the Assigned Staff Role dropdown and ensures the prompt text
-     * renders cleanly when no role is selected.
+     * Configures cell rendering for dynamic {@link RoleOption} items and keeps the closed
+     * dropdown prompt synchronized across loading, ready, empty, and error states.
      */
     private void configureRoleComboBox() {
-        roleComboBox.setItems(FXCollections.observableArrayList(StaffRole.values()));
-        roleComboBox.setButtonCell(new ListCell<>() {
+        roleComboBox.setItems(FXCollections.observableArrayList());
+        roleComboBox.setCellFactory(listView -> new ListCell<>() {
             @Override
-            protected void updateItem(StaffRole item, boolean empty) {
+            protected void updateItem(RoleOption item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.name());
+            }
+        });
+
+        ListCell<RoleOption> buttonCell = new ListCell<>() {
+            @Override
+            protected void updateItem(RoleOption item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(roleComboBox.getPromptText());
                 } else {
-                    setText(item.getDisplayName());
+                    setText(item.name());
                 }
             }
+        };
+        roleComboBox.promptTextProperty().addListener((obs, oldPrompt, newPrompt) -> {
+            if (roleComboBox.getValue() == null) {
+                buttonCell.setText(newPrompt);
+            }
         });
+        roleComboBox.setButtonCell(buttonCell);
     }
 
     /**
@@ -154,10 +264,14 @@ public class LoginController {
     }
 
     /**
-     * Clears inline validation feedback as soon as the user begins correcting input.
+     * Captures role selection changes and clears inline validation feedback when the user edits inputs.
      */
     private void configureValidationResetListeners() {
-        roleComboBox.valueProperty().addListener((obs, oldVal, newVal) -> hideFeedback());
+        // Store the newly selected role (id + code) and clear any previous error banner.
+        roleComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            selectedRole = newVal;
+            hideFeedback();
+        });
         staffIdField.textProperty().addListener((obs, oldVal, newVal) -> hideFeedback());
         passwordField.textProperty().addListener((obs, oldVal, newVal) -> hideFeedback());
     }
@@ -208,11 +322,24 @@ public class LoginController {
 
     /**
      * Handles the Sign In button click or Enter key press inside credential inputs.
-     * Performs frontend validation and delegates valid requests to {@link #authenticator}.
+     * Preserves full role, Staff ID, and password validation before invoking {@link #authenticator}.
      */
     @FXML
     private void onSignIn() {
-        LoginRequest request = new LoginRequest(
+        if (roleLoadState == RoleLoadState.LOADING) {
+            showFeedback("Staff roles are still loading. Please wait a moment.", true);
+            return;
+        }
+        if (roleLoadState == RoleLoadState.EMPTY) {
+            showFeedback(EMPTY_ROLES_MESSAGE, true);
+            return;
+        }
+        if (roleLoadState == RoleLoadState.ERROR) {
+            showFeedback(lastRoleLoadErrorMessage, true);
+            return;
+        }
+
+        LoginRequest request = LoginRequest.forSelectedRole(
                 roleComboBox.getValue(),
                 staffIdField.getText(),
                 passwordField.getText(),
@@ -231,7 +358,7 @@ public class LoginController {
     }
 
     private void focusFirstInvalidField(LoginRequest request) {
-        if (request.role() == null) {
+        if (request.validateRoleSelection().isPresent()) {
             roleComboBox.requestFocus();
         } else if (request.normalizedStaffId().isEmpty()) {
             staffIdField.requestFocus();
@@ -261,9 +388,14 @@ public class LoginController {
      */
     private static LoginResult defaultFrontendPreviewAuth(LoginRequest request) {
         String rememberNote = request.rememberProfile() ? " (Remember profile enabled)" : "";
+        String roleDetails = request.selectedRole() != null
+                ? request.roleDisplayName()
+                        + " [code=" + request.selectedRole().code()
+                        + ", id=" + request.selectedRole().id() + "]"
+                : request.roleDisplayName();
         return LoginResult.success(
                 "UI Preview: Validated " + request.normalizedStaffId()
-                        + " as " + request.role().getDisplayName()
+                        + " as " + roleDetails
                         + rememberNote
                         + ". Backend authentication will be connected in the next phase.",
                 request.role()

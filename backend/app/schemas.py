@@ -11,6 +11,16 @@ class HealthResponse(BaseModel):
     service: str# Backend service name
     database: str# Database connection status
 
+
+class RoleResponse(BaseModel):
+    """Response body schema for a staff role option returned to the login UI."""
+
+    model_config = ConfigDict(from_attributes=True) # Allow Pydantic to read fields directly from SQLAlchemy Role ORM objects
+
+    id: int
+    code: str
+    name: str
+
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
 _SL_PHONE_REGEX = re.compile(r"^(?:0\d{9}|\+94\d{9})$")
 

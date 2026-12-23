@@ -61,11 +61,12 @@ public class LoginApp {
             FXMLLoader loader = new FXMLLoader(fxmlUrl);
             Parent root = loader.load();
 
-            // Get the login controller and configure the backend health checker
+            // Get the login controller and configure backend health and role loaders
             LoginController controller = loader.getController();
             if (controller != null) {
                 BackendApiClient apiClient = new BackendApiClient();
                 controller.setHealthChecker(apiClient::checkHealthAsync);
+                controller.setRoleLoader(apiClient::fetchRolesAsync);
             }
 
             Scene scene = new Scene(root, 1200, 720);
@@ -81,9 +82,10 @@ public class LoginApp {
             primaryStage.setMinHeight(560);
             primaryStage.show();
 
-            // Verify backend connectivity asynchronously after displaying the login screen
+            // Verify backend connectivity and load roles asynchronously after displaying the login screen
             if (controller != null) {
                 controller.verifyBackendConnectivityAsync();
+                controller.loadRolesAsync();
             }
         }
     }
