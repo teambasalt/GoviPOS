@@ -1,0 +1,549 @@
+/* ==========================================================================
+   GoviPOS Inventory Manager Dashboard Stylesheet
+   Uses color variables defined in /Styles/theme.css
+   ========================================================================== */
+
+/* ---------- Inventory Shell & ScrollPane ---------- */
+.root-pane {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%,
+        -govi-green-mid 0%, -govi-green-mid-alt 36.26%, -govi-green-accent 88.13%);
+}
+
+.scroll-pane,
+.scroll-pane > .viewport,
+.scroll-pane .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane .scroll-bar {
+    -fx-opacity: 0.6;
+}
+
+/* ---------- Inventory Header Bar (InventoryHeaderView.fxml) ---------- */
+.header-bar {
+    -fx-background-color: -govi-green-emerald;
+    -fx-border-color: transparent transparent -govi-white transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(15, 81, 50, 0.06), 8, 0, 0, 1);
+    -fx-padding: 0 32 0 32;
+}
+
+.logo-box {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(15, 81, 50, 0.25), 8, 0, 0, 2);
+}
+
+.brand-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 18px;
+    -fx-text-fill: -govi-white;
+}
+
+.brand-subtitle {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.header-divider {
+    -fx-background-color: -govi-border-soft;
+}
+
+.branch-pill {
+    -fx-background-color: -govi-surface-pill;
+    -fx-background-radius: 9999;
+    -fx-padding: 6 12 6 12;
+}
+
+.branch-pill-text {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-dark;
+}
+
+.change-role-btn {
+    -fx-background-color: -govi-green-accent;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-soft;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 12px;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.change-role-btn:hover {
+    -fx-background-color: -govi-green-bright;
+}
+
+.change-role-btn:pressed {
+    -fx-background-color: -govi-green-pressed;
+}
+
+.role-dropdown-menu {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 4 0 4 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);
+}
+
+.role-dropdown-menu .menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16 8 16;
+}
+
+.role-dropdown-menu .menu-item .label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.role-dropdown-menu .menu-item:focused,
+.role-dropdown-menu .menu-item:hover {
+    -fx-background-color: -govi-green-accent;
+}
+
+.role-dropdown-menu .menu-item:focused .label,
+.role-dropdown-menu .menu-item:hover .label {
+    -fx-text-fill: -govi-white;
+}
+
+.officer-name {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.officer-role {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-white;
+}
+
+.avatar-circle {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 9999;
+    -fx-cursor: hand;
+}
+
+/* ---------- Central Inventory Operations Dashboard (InventoryDashboardView.fxml) ---------- */
+.central-panel {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 60%, -govi-green-accent 0%, -govi-green-mid 100%);
+    -fx-padding: 32 56 32 56;
+}
+
+.section-heading {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 30px;
+    -fx-text-fill: -govi-white;
+}
+
+.top-quick-action-btn {
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: rgba(228, 233, 230, 0.35);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 16 10 16;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 4);
+}
+
+.top-quick-action-item {
+    -fx-background-color: -govi-green-deep;
+}
+
+.top-quick-action-supplier {
+    -fx-background-color: -govi-green-mid;
+}
+
+.top-quick-action-btn:hover {
+    -fx-background-color: -govi-green-forest;
+    -fx-border-color: rgba(228, 233, 230, 0.65);
+}
+
+.top-quick-action-btn:pressed {
+    -fx-background-color: -govi-green-darkest;
+}
+
+/* ---------- Quick Warehouse Summary Stat Ribbon ---------- */
+.stat-ribbon {
+    -fx-background-color: linear-gradient(to right, -govi-green-deep 0%, -govi-green-mid 50%, -govi-green-deep-alt 100%);
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 1.0), 20, 0, 5, 8);
+}
+
+.stat-card {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-cursor: hand;
+}
+
+.stat-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.09);
+}
+
+.stat-card-alert {
+    -fx-background-color: rgba(186, 26, 26, 0.15);
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+}
+
+.stat-card-alert:hover {
+    -fx-background-color: rgba(186, 26, 26, 0.22);
+}
+
+.stat-caption {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(255, 255, 255, 0.70);
+}
+
+.stat-caption-alert {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-alert-soft;
+}
+
+.stat-value {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 36px;
+    -fx-text-fill: -govi-white;
+}
+
+.needs-po-badge {
+    -fx-background-color: rgba(186, 26, 26, 0.30);
+    -fx-background-radius: 4;
+    -fx-padding: 2 6 2 6;
+}
+
+.needs-po-text {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-alert-soft;
+}
+
+/* ---------- Primary Navigation Action Cards (GRN, Disposal, Low Count) ---------- */
+.action-card {
+    -fx-background-color: -govi-green-emerald;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 20, 0.1, 2, 5);
+    -fx-cursor: hand;
+}
+
+.action-card:hover {
+    -fx-background-color: -govi-green-emerald-hover;
+    -fx-translate-y: -2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.48), 24, 0.1, 2, 8);
+}
+
+.action-card-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 24px;
+    -fx-text-fill: -govi-white;
+}
+
+.action-btn {
+    -fx-background-radius: 12;
+    -fx-background-insets: 0;
+    -fx-padding: 10 16 10 16;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.action-btn-grn {
+    -fx-background-color: -govi-green-deep;
+}
+
+.action-btn-disposal {
+    -fx-background-color: -govi-green-deep-alt;
+}
+
+.action-btn-low {
+    -fx-background-color: -govi-green-mid;
+}
+
+.action-btn:hover {
+    -fx-background-color: -govi-green-hover;
+}
+
+.action-btn:pressed {
+    -fx-background-color: -govi-green-darkest;
+}
+
+/* ---------- Add New Agricultural Supplier Screen (AddNewSupplierView.fxml) ---------- */
+.supplier-subheader-bar {
+    -fx-background-color: rgba(5, 35, 22, 0.55);
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.12) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 32 0 32;
+}
+
+.supplier-back-btn {
+    -fx-background-color: -govi-surface-pill;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-padding: 8 16 8 16;
+    -fx-text-fill: -govi-green-deep;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
+}
+
+.supplier-back-btn:hover {
+    -fx-background-color: -govi-white;
+}
+
+.supplier-back-btn:pressed {
+    -fx-background-color: -govi-border-soft;
+}
+
+.supplier-canvas {
+    -fx-background-color: transparent;
+}
+
+.supplier-title-card {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 56, 32, 0.22), 20, 0.1, 0, 8);
+}
+
+.supplier-title-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 26px;
+    -fx-text-fill: -govi-white;
+}
+
+.supplier-status-toast {
+    -fx-background-radius: 8;
+    -fx-padding: 6 12 6 12;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+}
+
+.supplier-status-ok {
+    -fx-background-color: rgba(16, 185, 129, 0.25);
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 8;
+    -fx-text-fill: -govi-green-bg-soft;
+}
+
+.supplier-status-error {
+    -fx-background-color: rgba(220, 38, 38, 0.28);
+    -fx-border-color: -govi-alert-soft;
+    -fx-border-radius: 8;
+    -fx-text-fill: -govi-white;
+}
+
+.supplier-form-card {
+    -fx-background-color: rgba(255, 255, 255, 0.97);
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 56, 32, 0.16), 28, 0.1, 0, 10);
+}
+
+.supplier-section-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.supplier-field-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-heading;
+}
+
+.supplier-input-box {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 0 14 0 14;
+}
+
+.supplier-input-box-focused {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+}
+
+.supplier-input-box-error {
+    -fx-background-color: -govi-danger-bg;
+    -fx-border-color: -govi-danger;
+    -fx-border-width: 1.5;
+}
+
+.supplier-text-input {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-prompt-text-fill: -govi-text-muted;
+}
+
+.supplier-error-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-danger;
+}
+
+.supplier-divider {
+    -fx-opacity: 0.45;
+}
+
+.supplier-footer-bar {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0.1, 0, 10);
+}
+
+.supplier-cancel-btn {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: rgba(255, 255, 255, 0.22);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 0 18 0 18;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.supplier-cancel-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+
+.supplier-submit-btn {
+    -fx-background-color: -govi-green-mid-alt;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: rgba(255, 255, 255, 0.22);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(16, 139, 94, 0.45), 10, 0.2, 0, 3);
+}
+
+.supplier-submit-btn:hover {
+    -fx-background-color: -govi-green-accent;
+}
+
+.supplier-submit-btn:pressed {
+    -fx-background-color: -govi-green-emerald;
+}
+
+/* ---------- Add New Inventory Item Extras ---------- */
+.item-combo-box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+}
+
+.item-combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-padding: 0 4 0 0;
+}
+
+.govi-dropdown .combo-box-popup .list-view {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 4 0 4 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);
+}
+
+.govi-dropdown .combo-box-popup .list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16 8 16;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.govi-dropdown .combo-box-popup .list-view .list-cell:hover,
+.govi-dropdown .combo-box-popup .list-view .list-cell:filled:selected,
+.govi-dropdown .combo-box-popup .list-view .list-cell:filled:selected:hover {
+    -fx-background-color: -govi-green-accent;
+    -fx-text-fill: -govi-white;
+}
+
+.item-currency-prefix {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.item-warning-banner {
+    -fx-background-color: -govi-amber-bg;
+    -fx-border-color: -govi-amber-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-amber-text;
+}

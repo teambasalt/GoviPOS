@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="schemesRoot"
+      spacing="10.0"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      style="-fx-background-color: rgba(6, 78, 59, 0.82); -fx-background-radius: 12;"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.cashier.presentation.SchemesController">
+
+    <padding>
+        <Insets top="14.0" right="14.0" bottom="14.0" left="14.0"/>
+    </padding>
+
+    <!-- Header Row (Read-Only: No Add/Edit/Delete controls for Cashier) -->
+    <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <Label text="🛡" style="-fx-text-fill: #6ee7b7; -fx-font-size: 13px;"/>
+        <Label text="Schemes"
+               style="-fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="schemeCountBadge"
+               text="0"
+               style="-fx-background-color: #d1fae5; -fx-text-fill: #065f46; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 2 8;"/>
+    </HBox>
+
+    <Region prefHeight="1.0" maxWidth="Infinity"
+            style="-fx-background-color: rgba(167, 243, 208, 0.25);"/>
+
+    <!-- Scrollable List of Read-Only Active Scheme Cards -->
+    <ScrollPane fx:id="schemesScrollPane"
+                fitToWidth="true"
+                hbarPolicy="NEVER"
+                VBox.vgrow="ALWAYS"
+                style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-color: transparent;">
+        <content>
+            <VBox fx:id="schemesCardsBox" spacing="10.0" fillWidth="true"/>
+        </content>
+    </ScrollPane>
+
+</VBox>

@@ -11,3 +11,9 @@ target/
 db.properties
 *credentials*.json
 *secret*.properties
+
+# Python Backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

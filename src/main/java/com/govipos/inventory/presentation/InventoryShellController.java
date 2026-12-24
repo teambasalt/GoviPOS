@@ -1,15 +1,20 @@
 package com.govipos.inventory.presentation;
 
+import com.govipos.inventory.application.service.AddItemService;
+import com.govipos.inventory.application.service.AddSupplierService;
 import com.govipos.inventory.application.service.InventoryDashboardService;
 import com.govipos.inventory.domain.model.InventoryAction;
-import com.govipos.inventory.infrastructure.persistence.InventoryBatchDao;
-import com.govipos.inventory.infrastructure.persistence.InventoryDatabaseManager;
+import com.govipos.inventory.infrastructure.api.ProductApiClient;
+import com.govipos.inventory.infrastructure.api.SupplierApiClient;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 
 /**
@@ -19,7 +24,9 @@ public class InventoryShellController {
 
     private static final double DESIGN_WIDTH = 1366.0;
     private static final double CONTAINER_WIDTH = 1046.0;
+    private static final double SUPPLIER_CONTAINER_WIDTH = 900.0;
     private static final double DESIGN_TOP_GAP = 70.0;
+    private static final double SUPPLIER_TOP_GAP = 32.0;
     private static final double DESIGN_FREE_SPACE = 178.0;
     private static final double MIN_SIDE_MARGIN = 32.0;
     private static final double MIN_VERTICAL_MARGIN = 24.0;
@@ -31,8 +38,9 @@ public class InventoryShellController {
     @FXML private Pane dashboardPane;
 
     private final InventorySessionContext sessionContext = new InventorySessionContext();
-    private final InventoryDashboardService dashboardService = new InventoryDashboardService(
-            new InventoryBatchDao(new InventoryDatabaseManager()));
+    private final InventoryDashboardService dashboardService = new InventoryDashboardService();
+    private final AddItemService addItemService = new AddItemService(new ProductApiClient());
+    private final AddSupplierService addSupplierService = new AddSupplierService(new SupplierApiClient());
 
     private boolean isDashboardLoaded = false;
 
@@ -45,7 +53,20 @@ public class InventoryShellController {
     }
 
     private void applyCurrentActionView(InventoryAction action) {
-        if (!isDashboardLoaded) {
+        if (action == InventoryAction.ADD_NEW_SUPPLIER || action == InventoryAction.ADD_NEW_ITEM) {
+            isDashboardLoaded = false;
+            if (centerScrollPane != null) {
+                centerScrollPane.setFitToHeight(false);
+                centerScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            }
+            setTopBarDimensions(64.0);
+            loadBackToInventoryHubHeader();
+            if (action == InventoryAction.ADD_NEW_ITEM) {
+                loadAddNewItemModule();
+            } else {
+                loadAddNewSupplierModule();
+            }
+        } else if (!isDashboardLoaded) {
             isDashboardLoaded = true;
             if (centerScrollPane != null) {
                 centerScrollPane.setFitToHeight(true);
@@ -53,6 +74,47 @@ public class InventoryShellController {
             setTopBarDimensions(80.0);
             loadHeaderModule();
             loadDashboardModule();
+        }
+    }
+
+    private void loadBackToInventoryHubHeader() {
+        HBox subHeader = new HBox();
+        subHeader.setAlignment(Pos.CENTER_LEFT);
+        subHeader.setMinHeight(64.0);
+        subHeader.setPrefHeight(64.0);
+        subHeader.setMaxHeight(64.0);
+        subHeader.setMaxWidth(Double.MAX_VALUE);
+        subHeader.getStyleClass().add("supplier-subheader-bar");
+
+        Button backBtn = new Button("←  Back to Inventory Hub");
+        backBtn.getStyleClass().add("supplier-back-btn");
+        backBtn.setOnAction(e -> dashboardService.selectAction(sessionContext, InventoryAction.DASHBOARD));
+
+        subHeader.getChildren().add(backBtn);
+        setTopBarContent(subHeader);
+    }
+
+    private void loadAddNewItemModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/inventory/item/AddNewItemView.fxml"));
+            Node view = loader.load();
+            AddNewItemController controller = loader.getController();
+            controller.init(addItemService);
+            setDashboardContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load AddNewItemView.fxml", e);
+        }
+    }
+
+    private void loadAddNewSupplierModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/inventory/supplier/AddNewSupplierView.fxml"));
+            Node view = loader.load();
+            AddNewSupplierController controller = loader.getController();
+            controller.init(sessionContext, dashboardService, addSupplierService);
+            setDashboardContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load AddNewSupplierView.fxml", e);
         }
     }
 
@@ -100,9 +162,17 @@ public class InventoryShellController {
             if (w <= 0 || viewportHeight <= 0) {
                 return;
             }
-            double proportional = w * CONTAINER_WIDTH / DESIGN_WIDTH;
-            double fixed = Math.min(w - 2 * MIN_SIDE_MARGIN, CONTAINER_WIDTH);
-            double cw = Math.max(0, Math.max(proportional, fixed));
+            boolean isFormView = sessionContext.getCurrentAction() == InventoryAction.ADD_NEW_SUPPLIER
+                    || sessionContext.getCurrentAction() == InventoryAction.ADD_NEW_ITEM;
+            double targetWidth = isFormView ? SUPPLIER_CONTAINER_WIDTH : CONTAINER_WIDTH;
+            double cw;
+            if (isFormView) {
+                cw = Math.max(0, Math.min(w - 2 * MIN_SIDE_MARGIN, targetWidth));
+            } else {
+                double proportional = w * targetWidth / DESIGN_WIDTH;
+                double fixed = Math.min(w - 2 * MIN_SIDE_MARGIN, targetWidth);
+                cw = Math.max(0, Math.max(proportional, fixed));
+            }
 
             dashboardPane.setPrefWidth(cw);
             dashboardPane.applyCss();
@@ -110,9 +180,17 @@ public class InventoryShellController {
             double ch = Math.max(dashboardPane.prefHeight(cw), dashboardPane.getLayoutBounds().getHeight());
 
             double free = Math.max(0, viewportHeight - ch);
-            double top = Math.max(free * DESIGN_TOP_GAP / DESIGN_FREE_SPACE, Math.min(MIN_VERTICAL_MARGIN, free / 2.0));
-            contentViewport.setMinHeight(-1);
-            contentViewport.setPrefHeight(-1);
+            double top;
+            if (isFormView) {
+                top = Math.max(SUPPLIER_TOP_GAP, free / 2.0);
+                double totalHeight = Math.max(viewportHeight, ch + top + 36.0);
+                contentViewport.setMinHeight(totalHeight);
+                contentViewport.setPrefHeight(totalHeight);
+            } else {
+                top = Math.max(free * DESIGN_TOP_GAP / DESIGN_FREE_SPACE, Math.min(MIN_VERTICAL_MARGIN, free / 2.0));
+                contentViewport.setMinHeight(-1);
+                contentViewport.setPrefHeight(-1);
+            }
             dashboardPane.resizeRelocate(Math.round((w - cw) / 2.0), Math.round(top), cw, ch);
         };
         contentViewport.widthProperty().addListener((obs, oldV, newV) -> relayout.run());

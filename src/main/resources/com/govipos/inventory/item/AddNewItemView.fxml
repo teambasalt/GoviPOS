@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox fx:id="addItemRoot"
+      alignment="CENTER"
+      spacing="20.0"
+      fillWidth="true"
+      prefWidth="900.0"
+      maxWidth="900.0"
+      styleClass="supplier-canvas"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.inventory.presentation.AddNewItemController">
+
+    <!-- 1. Title Banner -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="80.0" prefHeight="80.0" maxHeight="80.0"
+          spacing="16.0"
+          styleClass="supplier-title-card">
+        <padding>
+            <Insets left="28.0" right="28.0"/>
+        </padding>
+        <Label text="Add New Inventory Item" styleClass="supplier-title-label"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statusToastLabel"
+               text=""
+               visible="false"
+               managed="false"
+               wrapText="true"
+               maxWidth="380.0"
+               styleClass="supplier-status-toast"/>
+    </HBox>
+
+    <!-- 2. Core Form Container -->
+    <VBox spacing="20.0" styleClass="supplier-form-card">
+        <padding>
+            <Insets top="26.0" right="32.0" bottom="28.0" left="32.0"/>
+        </padding>
+
+        <!-- Section 1: Item Name -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.18L17.6 7 12 9.8 6.4 7 12 4.82zM6 8.62l5 2.5v6.26l-5-2.5V8.62zm7 8.76v-6.26l5-2.5v6.26l-5 2.5z"/>
+                <Label text="1. ITEM DETAILS" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <VBox spacing="6.0">
+                <Label text="Item Name *" labelFor="$itemNameField" styleClass="supplier-field-label"/>
+                <HBox fx:id="nameInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                      minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                      styleClass="supplier-input-box">
+                    <TextField fx:id="itemNameField"
+                               promptText="e.g., Bio-Chelated Micronutrient Zinc 20% WP"
+                               HBox.hgrow="ALWAYS"
+                               accessibleText="Item Name"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+                <Label fx:id="nameErrorLabel"
+                       text=""
+                       visible="false"
+                       managed="false"
+                       styleClass="supplier-error-label"/>
+            </VBox>
+        </VBox>
+
+        <Separator styleClass="supplier-divider"/>
+
+        <!-- Section 2: Category & Unit -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                <Label text="2. CLASSIFICATION &amp; UNIT" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <HBox spacing="16.0">
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Category *" labelFor="$categoryComboBox" styleClass="supplier-field-label"/>
+                    <HBox fx:id="categoryInputBox" alignment="CENTER_LEFT"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <ComboBox fx:id="categoryComboBox"
+                                  promptText="Select category"
+                                  maxWidth="Infinity"
+                                  HBox.hgrow="ALWAYS"
+                                  accessibleText="Category"
+                                  styleClass="item-combo-box, govi-dropdown"/>
+                    </HBox>
+                    <Label fx:id="categoryErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Unit *" labelFor="$unitComboBox" styleClass="supplier-field-label"/>
+                    <HBox fx:id="unitInputBox" alignment="CENTER_LEFT"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <ComboBox fx:id="unitComboBox"
+                                  promptText="Select unit"
+                                  maxWidth="Infinity"
+                                  HBox.hgrow="ALWAYS"
+                                  accessibleText="Unit"
+                                  styleClass="item-combo-box, govi-dropdown"/>
+                    </HBox>
+                    <Label fx:id="unitErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <Separator styleClass="supplier-divider"/>
+
+        <!-- Section 3: Stock Thresholds -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/>
+                <Label text="3. QUANTITY THRESHOLDS" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <HBox spacing="16.0">
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Minimum Quantity *" labelFor="$minQuantityField" styleClass="supplier-field-label"/>
+                    <HBox fx:id="minQtyInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <TextField fx:id="minQuantityField"
+                                   promptText="e.g., 20"
+                                   HBox.hgrow="ALWAYS"
+                                   accessibleText="Minimum Quantity"
+                                   styleClass="supplier-text-input"/>
+                    </HBox>
+                    <Label fx:id="minQtyErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Maximum Quantity *" labelFor="$maxQuantityField" styleClass="supplier-field-label"/>
+                    <HBox fx:id="maxQtyInputBox" alignment="CENTER_LEFT" spacing="10.0"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <TextField fx:id="maxQuantityField"
+                                   promptText="e.g., 500"
+                                   HBox.hgrow="ALWAYS"
+                                   accessibleText="Maximum Quantity"
+                                   styleClass="supplier-text-input"/>
+                    </HBox>
+                    <Label fx:id="maxQtyErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <Separator styleClass="supplier-divider"/>
+
+        <!-- Section 4: Pricing (LKR) -->
+        <VBox spacing="10.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <SVGPath fill="#065f46"
+                         scaleX="0.72" scaleY="0.72"
+                         content="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                <Label text="4. PRICING (LKR)" styleClass="supplier-section-label"/>
+            </HBox>
+
+            <HBox spacing="16.0">
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Cost Price (Rs.) *" labelFor="$costPriceField" styleClass="supplier-field-label"/>
+                    <HBox fx:id="costPriceInputBox" alignment="CENTER_LEFT" spacing="8.0"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <Label text="Rs." styleClass="item-currency-prefix"/>
+                        <TextField fx:id="costPriceField"
+                                   promptText="e.g., 3600.00"
+                                   HBox.hgrow="ALWAYS"
+                                   accessibleText="Cost Price"
+                                   styleClass="supplier-text-input"/>
+                    </HBox>
+                    <Label fx:id="costPriceErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0">
+                    <Label text="Sale Price (Rs.) *" labelFor="$salePriceField" styleClass="supplier-field-label"/>
+                    <HBox fx:id="salePriceInputBox" alignment="CENTER_LEFT" spacing="8.0"
+                          minHeight="46.0" prefHeight="46.0" maxHeight="46.0"
+                          styleClass="supplier-input-box">
+                        <Label text="Rs." styleClass="item-currency-prefix"/>
+                        <TextField fx:id="salePriceField"
+                                   promptText="e.g., 4250.00"
+                                   HBox.hgrow="ALWAYS"
+                                   accessibleText="Sale Price"
+                                   styleClass="supplier-text-input"/>
+                    </HBox>
+                    <Label fx:id="salePriceErrorLabel"
+                           text=""
+                           visible="false"
+                           managed="false"
+                           styleClass="supplier-error-label"/>
+                </VBox>
+            </HBox>
+
+            <Label fx:id="priceWarningLabel"
+                   text="Warning: Sale price is lower than cost price. You can still save if intended."
+                   visible="false"
+                   managed="false"
+                   wrapText="true"
+                   maxWidth="Infinity"
+                   styleClass="item-warning-banner"/>
+        </VBox>
+    </VBox>
+
+    <!-- 3. Footer Action Bar -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="72.0" prefHeight="72.0" maxHeight="72.0"
+          spacing="16.0"
+          styleClass="supplier-footer-bar">
+        <padding>
+            <Insets left="24.0" right="24.0"/>
+        </padding>
+
+        <Button fx:id="clearBtn"
+                text="Clear"
+                minWidth="120.0" prefWidth="130.0"
+                minHeight="42.0" prefHeight="42.0"
+                onAction="#onClear"
+                styleClass="supplier-cancel-btn"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="saveBtn"
+                text="✓   Save"
+                minWidth="210.0" prefWidth="230.0"
+                minHeight="42.0" prefHeight="42.0"
+                onAction="#onSave"
+                styleClass="supplier-submit-btn"/>
+    </HBox>
+
+</VBox>

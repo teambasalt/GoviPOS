@@ -1,0 +1,76 @@
+/* ==========================================================================
+   GoviPOS Central Theme & Design Tokens
+   Edit colors here to update the look across ALL screens (Inventory & Cashier).
+   ========================================================================== */
+
+.root {
+    -fx-font-family: sans-serif;
+
+    /* ---------- Brand & Primary Greens ---------- */
+    -govi-green-darkest:  #002a18;
+    -govi-green-deep:     #003820;
+    -govi-green-deep-alt: #003825;
+    -govi-green-hover:    #00553a;
+    -govi-green-forest:   #006c49;
+    -govi-green-pine:     #022c22;
+    -govi-green-emerald:  #047857;
+    -govi-green-emerald-hover: #06875f;
+    -govi-green-teal:     #064e3b;
+    -govi-green-shade:    #065f46;
+    -govi-green-bar:      #0d7a5f;
+    -govi-green-pressed:  #0ea372;
+    -govi-green-mid:      #0f5132;
+    -govi-green-mid-alt:  #108b5e;
+    -govi-green-accent:   #10b981;
+    -govi-green-bright:   #19c993;
+    -govi-green-mint:     #34d399;
+    -govi-green-mint-soft: #6ee7b7;
+    -govi-green-mint-pale: #a7f3d0;
+    -govi-green-bg-tint:  #d1fae5;
+    -govi-green-bg-soft:  #ecfdf5;
+    -govi-green-bg-ultra: #f0fdf4;
+
+    /* ---------- Neutrals & Surfaces ---------- */
+    -govi-white:          #ffffff;
+    -govi-surface-pill:   #eaefec;
+    -govi-surface-light:  #f9fafb;
+    -govi-surface-muted:  #f3f4f6;
+    -govi-border-soft:    #e4e9e6;
+    -govi-border-gray:    #e5e7eb;
+    -govi-border-input:   #d1d5db;
+
+    /* ---------- Text Colors ---------- */
+    -govi-text-darkest:   #111827;
+    -govi-text-dark:      #171d1b;
+    -govi-text-heading:   #1f2937;
+    -govi-text-body:      #374151;
+    -govi-text-secondary: #4b5563;
+    -govi-text-muted:     #6b7280;
+
+    /* ---------- Status, Alert & Badge Colors ---------- */
+    -govi-amber-bg:       #fef3c7;
+    -govi-amber-border:   #f59e0b;
+    -govi-amber-text:     #92400e;
+    -govi-blue-bg:        #e0f2fe;
+    -govi-blue-text:      #0369a1;
+    -govi-danger:         #dc2626;
+    -govi-danger-bg:      #fee2e2;
+    -govi-danger-text:    #b91c1c;
+    -govi-alert-soft:     #ffdad6;
+}
+
+/* ---------- Shared Font Utility Classes ----------
+   Note: Font files (.ttf) live in src/main/resources/fonts/
+   and are loaded on startup by InventoryApp / CashierApp.
+   --------------------------------------------------- */
+.font-display {
+    -fx-font-family: sans-serif;
+}
+
+.font-heading {
+    -fx-font-family: sans-serif;
+}
+
+.font-body {
+    -fx-font-family: sans-serif;
+}

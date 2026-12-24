@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="billSummaryRoot"
+      spacing="10.0"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="bill-summary-container"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.cashier.presentation.BillSummaryController">
+
+    <padding>
+        <Insets top="14.0" right="18.0" bottom="14.0" left="18.0"/>
+    </padding>
+
+    <!-- Header Row: Section Title, Item/Unit Count Pill, Approval Warning Pill -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label text="CHECKOUT BILL SUMMARY" styleClass="bill-summary-header"/>
+        <Label fx:id="itemCountPill" text="0 items • 0 units" styleClass="bill-count-pill"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="approvalWarningPill"
+               text="Restricted Approval Pending"
+               visible="false" managed="false"
+               styleClass="bill-warning-pill"/>
+    </HBox>
+
+    <!-- Calculation / Scheme Limit Error Strip -->
+    <HBox fx:id="calculationErrorBanner"
+          alignment="CENTER_LEFT"
+          visible="false" managed="false"
+          styleClass="bill-error-banner">
+        <Label fx:id="calculationErrorLabel" wrapText="true" styleClass="bill-error-label"/>
+    </HBox>
+
+    <!-- Pricing Rows -->
+    <VBox spacing="6.0">
+        <!-- Subtotal Before Discount -->
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label text="Subtotal (Original Price)" styleClass="bill-row-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="subtotalLabel" text="Rs. 0.00" styleClass="bill-row-value"/>
+        </HBox>
+
+        <!-- Government Scheme Discount Row -->
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label text="Government Scheme Discount" styleClass="bill-row-label"/>
+            <Label fx:id="appliedSchemesBadge"
+                   text="0 schemes applied"
+                   visible="false" managed="false"
+                   styleClass="bill-scheme-badge"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="schemeDiscountLabel" text="- Rs. 0.00" styleClass="bill-discount-value"/>
+        </HBox>
+
+        <!-- Credit Allocation Row (Shown Only in Credit Mode) -->
+        <HBox fx:id="creditAllocationRow"
+              alignment="CENTER_LEFT" spacing="10.0"
+              visible="false" managed="false"
+              styleClass="bill-credit-row">
+            <Label fx:id="creditStatusBadge" text="Credit Covered" styleClass="bill-credit-ok-badge"/>
+            <Label fx:id="creditAllocationLabel" text="Credit: Rs. 0.00" styleClass="bill-credit-detail"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="remainingPayableLabel" text="Remaining Payable: Rs. 0.00" styleClass="bill-credit-remaining"/>
+        </HBox>
+    </VBox>
+
+    <Region prefHeight="1.0" maxWidth="Infinity" styleClass="bill-summary-divider"/>
+
+    <!-- Grand Total Row -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <VBox spacing="1.0">
+            <Label text="Grand Total" styleClass="bill-grand-total-title"/>
+            <Label fx:id="modeSummaryLabel" text="Cash Sale • After applicable government schemes"
+                   styleClass="bill-grand-total-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="grandTotalLabel" text="Rs. 0.00" styleClass="bill-grand-total-value"/>
+    </HBox>
+
+</VBox>
