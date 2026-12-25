@@ -23,11 +23,10 @@ public record Scheme(
         boolean deleted
 ) {
     public static final List<String> DEFAULT_CATEGORIES = List.of(
-            "Fertilizers",
-            "Pesticides",
-            "Insecticides",
-            "Herbicides",
-            "Seeds"
+            "Fertilizer",
+            "Seed",
+            "Pesticide",
+            "Agrochemical"
     );
 
     public enum SchemeType {
@@ -72,7 +71,7 @@ public record Scheme(
                 name,
                 SchemeType.CONTROLLED_PRICE,
                 controlledPrice != null ? controlledPrice : BigDecimal.ZERO,
-                "Fertilizers",
+                "Fertilizer",
                 conditionDesc,
                 authority,
                 validUntil,
