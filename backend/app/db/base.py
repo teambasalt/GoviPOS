@@ -26,4 +26,4 @@ class Base(DeclarativeBase):
 
 
 # Register all domain models here so Alembic autogenerate discovers them.
-from app.models import auth, branch, supplier  # noqa: E402, F401
+from app.models import auth, branch, product, supplier  # noqa: E402, F401

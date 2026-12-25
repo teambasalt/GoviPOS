@@ -34,6 +34,7 @@
                     text="Add new item"
                     minHeight="40.0" prefHeight="40.0" maxHeight="40.0"
                     graphicTextGap="8.0"
+                    onAction="#onAddNewItem"
                     styleClass="top-quick-action-btn, top-quick-action-item">
                 <graphic>
                     <StackPane minWidth="16.0" prefWidth="16.0" maxWidth="16.0"

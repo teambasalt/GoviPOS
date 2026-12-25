@@ -484,3 +484,66 @@
 .supplier-submit-btn:pressed {
     -fx-background-color: -govi-green-emerald;
 }
+
+/* ---------- Add New Inventory Item Extras ---------- */
+.item-combo-box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+}
+
+.item-combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-padding: 0 4 0 0;
+}
+
+.govi-dropdown .combo-box-popup .list-view {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 4 0 4 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);
+}
+
+.govi-dropdown .combo-box-popup .list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16 8 16;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.govi-dropdown .combo-box-popup .list-view .list-cell:hover,
+.govi-dropdown .combo-box-popup .list-view .list-cell:filled:selected,
+.govi-dropdown .combo-box-popup .list-view .list-cell:filled:selected:hover {
+    -fx-background-color: -govi-green-accent;
+    -fx-text-fill: -govi-white;
+}
+
+.item-currency-prefix {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.item-warning-banner {
+    -fx-background-color: -govi-amber-bg;
+    -fx-border-color: -govi-amber-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-amber-text;
+}

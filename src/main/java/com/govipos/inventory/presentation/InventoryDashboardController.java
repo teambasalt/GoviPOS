@@ -26,6 +26,7 @@ import javafx.util.Duration;
 public class InventoryDashboardController {
 
     @FXML private VBox centralContainer;
+    @FXML private Button addNewItemBtn;
     @FXML private Button addNewSupplierBtn;
     @FXML private StackPane statRibbon;
     @FXML private StackPane statRibbonInner;
@@ -178,6 +179,13 @@ public class InventoryDashboardController {
         TranslateTransition slide = new TranslateTransition(Duration.millis(450), node);
         slide.setToY(0.0);
         new ParallelTransition(fade, slide).play();
+    }
+
+    @FXML
+    private void onAddNewItem() {
+        if (dashboardService != null && sessionContext != null) {
+            dashboardService.selectAction(sessionContext, InventoryAction.ADD_NEW_ITEM);
+        }
     }
 
     @FXML
