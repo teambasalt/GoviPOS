@@ -102,6 +102,44 @@ public class ProductDao implements ProductRepository {
     }
 
     @Override
+    public List<Product> searchByNameOrCode(String query) {
+        String trimmed = query == null ? "" : query.trim().toLowerCase();
+        if (trimmed.isEmpty()) {
+            return findAll();
+        }
+        String prefix = trimmed + "%";
+        String contains = "%" + trimmed + "%";
+        String sql = SELECT_COLUMNS + """
+                WHERE LOWER(name) LIKE ? OR LOWER(batch_no) LIKE ? OR LOWER(barcode) LIKE ?
+                ORDER BY
+                  CASE WHEN LOWER(name) LIKE ? OR LOWER(batch_no) LIKE ? THEN 0 ELSE 1 END,
+                  name ASC, batch_no ASC
+                """;
+        List<Product> products = new ArrayList<>();
+        try (Connection conn = dbManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, contains);
+            ps.setString(2, contains);
+            ps.setString(3, contains);
+            ps.setString(4, prefix);
+            ps.setString(5, prefix);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to search products for query: " + query, e);
+        }
+        return products;
+    }
+
+    @Override
+    public int getAvailableStock(String productId) {
+        return findById(productId).isPresent() ? Integer.MAX_VALUE : 0;
+    }
+
+    @Override
     public List<Product> findAll() {
         String sql = SELECT_COLUMNS + " ORDER BY name ASC, batch_no ASC";
         List<Product> products = new ArrayList<>();
