@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  GoviPOS Staff Login View (Frontend UI)
+  50/50 split-screen layout: emerald gradient brand panel on the left,
+  clean white authentication form panel on the right.
+-->
+<GridPane fx:id="loginRoot"
+          prefWidth="1200.0" prefHeight="720.0"
+          styleClass="login-root"
+          xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="com.govipos.login.presentation.LoginController">
+
+    <columnConstraints>
+        <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+    </columnConstraints>
+
+    <rowConstraints>
+        <RowConstraints percentHeight="100.0" vgrow="ALWAYS"/>
+    </rowConstraints>
+
+    <!-- Left Brand / Hero Panel -->
+    <StackPane styleClass="brand-panel" alignment="CENTER_LEFT" GridPane.columnIndex="0" GridPane.rowIndex="0">
+        <padding>
+            <Insets top="48.0" right="48.0" bottom="48.0" left="84.0"/>
+        </padding>
+        <Label text="Account Login" styleClass="brand-heading" wrapText="true"/>
+    </StackPane>
+
+    <!-- Right Authentication Form Panel -->
+    <StackPane styleClass="form-panel" alignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0">
+        <padding>
+            <Insets top="40.0" right="48.0" bottom="40.0" left="48.0"/>
+        </padding>
+
+        <VBox styleClass="form-container" maxWidth="390.0" prefWidth="390.0" fillWidth="true" alignment="CENTER_LEFT">
+
+            <!-- Form Title -->
+            <Label text="Welcome back" styleClass="welcome-heading">
+                <VBox.margin>
+                    <Insets bottom="22.0"/>
+                </VBox.margin>
+            </Label>
+
+            <!-- Assigned Staff Role Dropdown -->
+            <VBox spacing="7.0">
+                <VBox.margin>
+                    <Insets bottom="26.0"/>
+                </VBox.margin>
+                <Label text="ASSIGNED STAFF ROLE" styleClass="field-label"/>
+                <ComboBox fx:id="roleComboBox"
+                          promptText="Select role"
+                          maxWidth="Infinity"
+                          styleClass="role-combo"/>
+            </VBox>
+
+            <!-- Staff ID Input -->
+            <VBox spacing="7.0">
+                <VBox.margin>
+                    <Insets bottom="16.0"/>
+                </VBox.margin>
+                <Label text="STAFF ID" styleClass="field-label"/>
+                <TextField fx:id="staffIdField"
+                           promptText="EMP-84021"
+                           maxWidth="Infinity"
+                           onAction="#onSignIn"
+                           styleClass="login-input"/>
+            </VBox>
+
+            <!-- Password Input with Visibility Toggle -->
+            <VBox spacing="7.0">
+                <VBox.margin>
+                    <Insets bottom="16.0"/>
+                </VBox.margin>
+                <Label text="PASSWORD" styleClass="field-label"/>
+                <HBox fx:id="passwordContainer" alignment="CENTER_LEFT" styleClass="password-wrapper">
+                    <StackPane HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+                        <PasswordField fx:id="passwordField"
+                                       promptText="••••••"
+                                       maxWidth="Infinity"
+                                       onAction="#onSignIn"
+                                       styleClass="password-inner-input"/>
+                        <TextField fx:id="visiblePasswordField"
+                                   promptText="••••••"
+                                   maxWidth="Infinity"
+                                   visible="false"
+                                   managed="false"
+                                   onAction="#onSignIn"
+                                   styleClass="password-inner-input"/>
+                    </StackPane>
+                    <Button fx:id="togglePasswordButton"
+                            mnemonicParsing="false"
+                            focusTraversable="false"
+                            onAction="#onTogglePasswordVisibility"
+                            styleClass="password-toggle-btn">
+                        <graphic>
+                            <SVGPath fx:id="eyeIconPath"
+                                     content="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                                     styleClass="eye-icon"/>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </VBox>
+
+            <!-- Remember Profile Checkbox -->
+            <CheckBox fx:id="rememberProfileCheckBox"
+                      text="Remember this profile"
+                      selected="true"
+                      styleClass="remember-checkbox">
+                <VBox.margin>
+                    <Insets bottom="22.0"/>
+                </VBox.margin>
+            </CheckBox>
+
+            <!-- Sign In Action Button -->
+            <Button fx:id="signInButton"
+                    text="Sign In"
+                    defaultButton="true"
+                    maxWidth="Infinity"
+                    contentDisplay="RIGHT"
+                    graphicTextGap="10.0"
+                    onAction="#onSignIn"
+                    styleClass="sign-in-btn">
+                <graphic>
+                    <SVGPath content="M5 12h14 M13 6l6 6-6 6"
+                             styleClass="sign-in-arrow-icon"/>
+                </graphic>
+            </Button>
+
+            <!-- Inline Validation / Status Feedback (collapsed until triggered) -->
+            <Label fx:id="feedbackLabel"
+                   wrapText="true"
+                   visible="false"
+                   managed="false"
+                   styleClass="feedback-label">
+                <VBox.margin>
+                    <Insets top="14.0"/>
+                </VBox.margin>
+            </Label>
+
+        </VBox>
+    </StackPane>
+
+</GridPane>

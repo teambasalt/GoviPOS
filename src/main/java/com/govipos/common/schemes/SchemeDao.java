@@ -82,6 +82,30 @@ public class SchemeDao {
         }
     }
 
+    /**
+     * Reads distinct non-empty category values directly from the local SQLite products.category column.
+     */
+    public List<String> findDistinctProductCategories() throws SQLException {
+        String sql = """
+                SELECT DISTINCT TRIM(category) AS category_name
+                FROM products
+                WHERE category IS NOT NULL AND TRIM(category) <> ''
+                ORDER BY LOWER(TRIM(category)) ASC
+                """;
+        List<String> categories = new ArrayList<>();
+        try (Connection conn = dbManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String category = rs.getString("category_name");
+                if (category != null && !category.isBlank()) {
+                    categories.add(category.trim());
+                }
+            }
+        }
+        return categories;
+    }
+
     public Optional<Scheme> findById(String schemeId) throws SQLException {
         String sql = """
                 SELECT scheme_id, name, scheme_type, scheme_value, applicable_to,

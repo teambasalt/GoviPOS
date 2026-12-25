@@ -1,33 +1,31 @@
-import os
-from pathlib import Path
+"""Unified FastAPI database session dependency and compatibility exports.
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+Delegates Base, engine, and SessionLocal creation to `app.core.config` and `app.db`
+so all routers (`routes.py`, future auth routers, etc.) share a single metadata
+registry and connection pool.
+"""
 
-# Load variables from backend/.env or project-root .env
-_BACKEND_DIR = Path(__file__).resolve().parent.parent
-_ROOT_DIR = _BACKEND_DIR.parent
-load_dotenv(_BACKEND_DIR / ".env")
-load_dotenv(_ROOT_DIR / ".env")
+from __future__ import annotations
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:changeme@localhost:5432/govipos_dev",
-)
+from collections.abc import Generator
+from sqlalchemy.orm import Session
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+from app.core.config import get_database_url
+from app.db.base import Base
+from app.db.session import create_db_engine, create_session_factory
 
-
-class Base(DeclarativeBase):
-    """Shared SQLAlchemy declarative base for GoviPOS ORM models."""
+DATABASE_URL = get_database_url("dev")
+engine = create_db_engine("dev")
+SessionLocal = create_session_factory("dev")
 
 
-def get_db():
+def get_db() -> Generator[Session, None, None]:
     """FastAPI dependency that yields a database session and closes it afterwards."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
+
+__all__ = ["Base", "DATABASE_URL", "SessionLocal", "engine", "get_db"]

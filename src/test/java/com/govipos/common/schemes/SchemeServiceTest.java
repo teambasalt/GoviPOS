@@ -10,6 +10,7 @@ import com.govipos.cashier.domain.model.Product;
 import com.govipos.cashier.domain.model.Scheme;
 import com.govipos.cashier.domain.model.Scheme.SchemeType;
 import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
+import com.govipos.cashier.infrastructure.persistence.ProductDao;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
@@ -22,13 +23,14 @@ class SchemeServiceTest {
     @TempDir
     Path tempDir;
 
+    private DatabaseManager dbManager;
     private SchemeDao schemeDao;
     private SchemeService schemeService;
 
     @BeforeEach
     void setUp() throws Exception {
         String dbUrl = "jdbc:sqlite:" + tempDir.resolve("test_schemes.db");
-        DatabaseManager dbManager = new DatabaseManager(dbUrl, null);
+        dbManager = new DatabaseManager(dbUrl, null);
         dbManager.runMigrations();
         schemeDao = new SchemeDao(dbManager);
         schemeService = new SchemeService(schemeDao);
@@ -40,14 +42,14 @@ class SchemeServiceTest {
                 "Govt. Urea 50kg Controlled Scheme",
                 SchemeType.CONTROLLED_PRICE,
                 "1450.00",
-                "Fertilizers",
+                "Fertilizer",
                 "30 Nov 2026"
         );
         Scheme microScheme = schemeService.createScheme(
                 "Phosphate Micronutrient Quantity Ceiling",
                 SchemeType.CONTROLLED_QUANTITY,
                 "12",
-                "Pesticides",
+                "Pesticide",
                 "31 Oct 2026"
         );
 
@@ -60,7 +62,7 @@ class SchemeServiceTest {
                 "Govt. Urea 50kg Revised Scheme",
                 SchemeType.CONTROLLED_PRICE,
                 "1500.00",
-                "Fertilizers",
+                "Fertilizer",
                 "31 Dec 2026"
         );
         assertEquals("Govt. Urea 50kg Revised Scheme", updatedUrea.name());
@@ -80,14 +82,14 @@ class SchemeServiceTest {
                 "Govt. Fertilizer Ceiling",
                 SchemeType.CONTROLLED_PRICE,
                 "1450.00",
-                "Fertilizers",
+                "Fertilizer",
                 "30 Nov 2026"
         );
         schemeService.createScheme(
-                "Insecticide Purchase Cap",
+                "Agrochemical Purchase Cap",
                 SchemeType.CONTROLLED_QUANTITY,
                 "3",
-                "Insecticides",
+                "Agrochemical",
                 "30 Nov 2026"
         );
 
@@ -96,21 +98,49 @@ class SchemeServiceTest {
         // Fertilizer product priced at 1800 LKR gets capped automatically to 1450 LKR
         Product ureaBag = new Product(
                 "PROD-1", "BAR-01", "BATCH-UR-2026", "Urea 46% 50kg",
-                "Fertilizer & Soil Nutrients", "bag", new BigDecimal("1800.00"), false, null
+                "Fertilizer", "bag", new BigDecimal("1800.00"), false, null
         );
         CartItem cartItem = schemeService.buildCartItemWithAutoScheme(ureaBag, 2, active);
         assertNotNull(cartItem.appliedScheme());
         assertEquals(new BigDecimal("1450.00"), cartItem.unitPrice());
         assertEquals(new BigDecimal("2900.00"), cartItem.totalPrice());
 
-        // Insecticide product exceeding Controlled Quantity (max 3) is blocked
-        Product insecticide = new Product(
-                "PROD-2", "BAR-02", "BATCH-IN-2026", "Regulated Insecticide",
-                "Insecticides", "bottle", new BigDecimal("950.00"), true, null
+        // Agrochemical product exceeding Controlled Quantity (max 3) is blocked
+        Product agrochemical = new Product(
+                "PROD-2", "BAR-02", "BATCH-AG-2026", "Regulated Agrochemical",
+                "Agrochemical", "bottle", new BigDecimal("950.00"), true, null
         );
         assertThrows(
                 IllegalStateException.class,
-                () -> schemeService.buildCartItemWithAutoScheme(insecticide, 4, active)
+                () -> schemeService.buildCartItemWithAutoScheme(agrochemical, 4, active)
+        );
+    }
+
+    @Test
+    void loadsAvailableCategoriesDynamicallyFromProductsTableCombinedWithBaseCatalog() throws Exception {
+        // 1. Before any products exist in SQLite, returns the 4 official catalog categories
+        List<String> initialCategories = schemeService.getAvailableProductCategories();
+        assertEquals(List.of("Fertilizer", "Seed", "Pesticide", "Agrochemical"), initialCategories);
+
+        // 2. When products are stored in products table, distinct products.category values appear automatically
+        ProductDao productDao = new ProductDao(dbManager);
+        productDao.saveProduct(new Product(
+                "PROD-10", "BAR-10", "BATCH-10", "Urea 50kg",
+                "fertilizer", "kg", new BigDecimal("1600.00"), false, null
+        ));
+        productDao.saveProduct(new Product(
+                "PROD-11", "BAR-11", "BATCH-11", "Selective Weedkiller",
+                "Herbicide", "litre", new BigDecimal("2200.00"), false, null
+        ));
+        productDao.saveProduct(new Product(
+                "PROD-12", "BAR-12", "BATCH-12", "Bio Compost",
+                "Organic Amendment", "packet", new BigDecimal("850.00"), false, null
+        ));
+
+        List<String> updatedCategories = schemeService.getAvailableProductCategories();
+        assertEquals(
+                List.of("Fertilizer", "Seed", "Pesticide", "Agrochemical", "Herbicide", "Organic Amendment"),
+                updatedCategories
         );
     }
 }
