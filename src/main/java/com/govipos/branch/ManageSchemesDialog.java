@@ -194,15 +194,16 @@ public final class ManageSchemesDialog {
         typeValueGrid.add(valueGroup, 1, 0);
 
         // Row: Applicable To + Duration (Calendar-only DatePicker)
+        List<String> initialCategories = loadCategoriesSafely(schemeService);
         GridPane appDurationGrid = createTwoColumnGrid();
         VBox appGroup = new VBox(5);
         Label appLbl = new Label("APPLICABLE TO");
         appLbl.setStyle(LABEL_STYLE);
         ComboBox<String> editApplicableCombo = new ComboBox<>(
-                FXCollections.observableArrayList(Scheme.DEFAULT_CATEGORIES)
+                FXCollections.observableArrayList(initialCategories)
         );
         editApplicableCombo.setMaxWidth(Double.MAX_VALUE);
-        editApplicableCombo.setValue(Scheme.DEFAULT_CATEGORIES.get(0));
+        editApplicableCombo.setValue(initialCategories.get(0));
         editApplicableCombo.setStyle(INPUT_STYLE);
         appGroup.getChildren().addAll(appLbl, editApplicableCombo);
 
@@ -260,7 +261,9 @@ public final class ManageSchemesDialog {
             editNameField.clear();
             editTypeCombo.setValue(SchemeType.CONTROLLED_PRICE.displayName());
             editValueField.clear();
-            editApplicableCombo.setValue(Scheme.DEFAULT_CATEGORIES.get(0));
+            List<String> latestCats = loadCategoriesSafely(schemeService);
+            editApplicableCombo.getItems().setAll(latestCats);
+            editApplicableCombo.setValue(latestCats.get(0));
             editDurationPicker.setValue(null);
             deleteBtn.setDisable(true);
             saveChangesBtn.setDisable(true);
@@ -275,6 +278,7 @@ public final class ManageSchemesDialog {
             editNameField.setText(scheme.name());
             editTypeCombo.setValue(scheme.schemeType().displayName());
             editValueField.setText(scheme.rawEditableValue());
+            editApplicableCombo.getItems().setAll(loadCategoriesSafely(schemeService));
             if (!editApplicableCombo.getItems().contains(scheme.applicableTo())) {
                 editApplicableCombo.getItems().add(scheme.applicableTo());
             }
@@ -470,15 +474,16 @@ public final class ManageSchemesDialog {
         typeValueGrid.add(typeGroup, 0, 0);
         typeValueGrid.add(valueGroup, 1, 0);
 
+        List<String> availableCategories = loadCategoriesSafely(schemeService);
         GridPane appDurationGrid = createTwoColumnGrid();
         VBox appGroup = new VBox(5);
         Label appLbl = new Label("APPLICABLE TO");
         appLbl.setStyle(LABEL_STYLE);
         ComboBox<String> applicableCombo = new ComboBox<>(
-                FXCollections.observableArrayList(Scheme.DEFAULT_CATEGORIES)
+                FXCollections.observableArrayList(availableCategories)
         );
         applicableCombo.setMaxWidth(Double.MAX_VALUE);
-        applicableCombo.setValue(Scheme.DEFAULT_CATEGORIES.get(0));
+        applicableCombo.setValue(availableCategories.get(0));
         applicableCombo.setStyle(INPUT_STYLE);
         appGroup.getChildren().addAll(appLbl, applicableCombo);
 
@@ -698,6 +703,20 @@ public final class ManageSchemesDialog {
     private static void hideFeedback(Label label) {
         label.setVisible(false);
         label.setManaged(false);
+    }
+
+    private static List<String> loadCategoriesSafely(SchemeService schemeService) {
+        if (schemeService != null) {
+            try {
+                List<String> loaded = schemeService.getAvailableProductCategories();
+                if (loaded != null && !loaded.isEmpty()) {
+                    return loaded;
+                }
+            } catch (SQLException ignored) {
+                // Fall back to base catalog categories if SQLite query fails
+            }
+        }
+        return Scheme.DEFAULT_CATEGORIES;
     }
 
     private static Stage createFramelessStage(Window owner) {
