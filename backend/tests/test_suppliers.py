@@ -1,35 +1,23 @@
-import os
-from pathlib import Path
-
 import pytest
-from dotenv import load_dotenv
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import text
 
-from app.database import Base, get_db
+from app.database import get_db
+from app.db.session import create_db_engine, create_session_factory
 from app.main import app
 
-_BACKEND_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(_BACKEND_DIR / ".env")
-load_dotenv(_BACKEND_DIR.parent / ".env")
-
-TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
-if not TEST_DATABASE_URL:
-    raise RuntimeError("TEST_DATABASE_URL must be set in .env before running tests.")
-
-test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+test_engine = create_db_engine("test")
+TestingSessionLocal = create_session_factory("test")
 
 
 @pytest.fixture(autouse=True)
-def reset_test_database():
-    """Recreate tables cleanly in the test database before each test."""
-    Base.metadata.drop_all(bind=test_engine)
-    Base.metadata.create_all(bind=test_engine)
+def clean_suppliers_table():
+    """Clean only the suppliers table around each test without dropping Alembic-managed tables."""
+    with test_engine.begin() as conn:
+        conn.execute(text("TRUNCATE TABLE suppliers RESTART IDENTITY CASCADE"))
     yield
     with test_engine.begin() as conn:
-        conn.execute(text("TRUNCATE TABLE suppliers RESTART IDENTITY"))
+        conn.execute(text("TRUNCATE TABLE suppliers RESTART IDENTITY CASCADE"))
 
 
 def override_get_db():

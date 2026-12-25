@@ -1,0 +1,303 @@
+/* ---------- GoviPOS Account Login Stylesheet ---------- */
+
+.login-root {
+    -fx-background-color: #ffffff;
+}
+
+/* ---------- Left Emerald Brand Panel ---------- */
+.brand-panel {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%,
+        #054832 0%, #097650 52%, #0FA972 100%);
+}
+
+.brand-heading {
+    -fx-font-family: "Space Grotesk", "Inter", "Segoe UI", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 40px;
+    -fx-text-fill: #ffffff;
+}
+
+/* ---------- Right White Form Panel ---------- */
+.form-panel {
+    -fx-background-color: #ffffff;
+}
+
+.welcome-heading {
+    -fx-font-family: "Space Grotesk", "Inter", "Segoe UI", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 28px;
+    -fx-text-fill: #0f3d2e;
+}
+
+.field-label {
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #556962;
+}
+
+/* ---------- Shared Text Input Styling ---------- */
+.login-input {
+    -fx-background-color: #f3f8f5;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 14 0 14;
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #243630;
+    -fx-prompt-text-fill: #6c7f78;
+}
+
+.login-input:hover {
+    -fx-border-color: #bdd6c9;
+}
+
+.login-input:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #10b981;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+/* ---------- Assigned Staff Role ComboBox ---------- */
+.role-combo {
+    -fx-background-color: #f3f8f5;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.role-combo:hover {
+    -fx-border-color: #bdd6c9;
+}
+
+.role-combo:focused,
+.role-combo:showing {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #10b981;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+.role-combo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8 0 8;
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #243630;
+}
+
+.role-combo > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 10 0 6;
+}
+
+.role-combo > .arrow-button > .arrow {
+    -fx-background-color: #4b5e57;
+    -fx-shape: "M 0 0 L 4.5 4.5 L 9 0 L 8 0 L 4.5 3.4 L 1 0 Z";
+    -fx-scale-shape: true;
+    -fx-min-width: 9px;
+    -fx-pref-width: 9px;
+    -fx-max-width: 9px;
+    -fx-min-height: 5px;
+    -fx-pref-height: 5px;
+    -fx-max-height: 5px;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(15, 61, 46, 0.12), 14, 0, 0, 4);
+    -fx-padding: 4;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 9 12 9 12;
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #243630;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #eef7f2;
+    -fx-text-fill: #0f3d2e;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #10b981;
+    -fx-text-fill: #ffffff;
+}
+
+/* ---------- Password Field + Visibility Toggle Wrapper ---------- */
+.password-wrapper {
+    -fx-background-color: #f3f8f5;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 6 0 0;
+}
+
+.password-wrapper:hover {
+    -fx-border-color: #bdd6c9;
+}
+
+.password-wrapper.focused-wrapper {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #10b981;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+.password-inner-input {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0 8 0 14;
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #243630;
+    -fx-prompt-text-fill: #6c7f78;
+}
+
+.password-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-padding: 6 8 6 8;
+    -fx-cursor: hand;
+}
+
+.password-toggle-btn:hover {
+    -fx-background-color: rgba(16, 185, 129, 0.10);
+}
+
+.eye-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #0f8a5f;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.82;
+    -fx-scale-y: 0.82;
+}
+
+/* ---------- Remember Profile Checkbox ---------- */
+.remember-checkbox {
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+    -fx-text-fill: #3d524a;
+    -fx-cursor: hand;
+}
+
+.remember-checkbox > .box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 4;
+    -fx-border-color: #b7cbc1;
+    -fx-border-radius: 4;
+    -fx-border-width: 1.2;
+    -fx-pref-width: 16px;
+    -fx-pref-height: 16px;
+    -fx-min-width: 16px;
+    -fx-min-height: 16px;
+    -fx-padding: 2;
+}
+
+.remember-checkbox:hover > .box {
+    -fx-border-color: #0f8a5f;
+}
+
+.remember-checkbox:selected > .box {
+    -fx-background-color: #0f8a5f;
+    -fx-border-color: #0f8a5f;
+}
+
+.remember-checkbox:selected > .box > .mark {
+    -fx-background-color: #ffffff;
+    -fx-shape: "M 0 4 L 3 7 L 9 0.8 L 7.8 0 L 3 5 L 1.1 3 Z";
+    -fx-scale-shape: true;
+}
+
+/* ---------- Sign In Gradient Button ---------- */
+.sign-in-btn {
+    -fx-background-color: linear-gradient(from 0% 50% to 100% 50%,
+        #0c8559 0%, #10a372 55%, #14b88a 100%);
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-pref-height: 46px;
+    -fx-min-height: 46px;
+    -fx-font-family: "Manrope", "Inter", "Segoe UI", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 14.5px;
+    -fx-text-fill: #ffffff;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(16, 163, 114, 0.28), 12, 0, 0, 4);
+}
+
+.sign-in-btn:hover {
+    -fx-background-color: linear-gradient(from 0% 50% to 100% 50%,
+        #0a7850 0%, #0e9669 55%, #12aa7f 100%);
+}
+
+.sign-in-btn:pressed {
+    -fx-background-color: linear-gradient(from 0% 50% to 100% 50%,
+        #086644 0%, #0b815a 55%, #0e946e 100%);
+    -fx-effect: dropshadow(gaussian, rgba(16, 163, 114, 0.18), 6, 0, 0, 2);
+}
+
+.sign-in-arrow-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #ffffff;
+    -fx-stroke-width: 2.0;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
+}
+
+/* ---------- Validation & Status Feedback ---------- */
+.feedback-label {
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12.5px;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+}
+
+.feedback-error {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fecaca;
+    -fx-text-fill: #b91c1c;
+}
+
+.feedback-info {
+    -fx-background-color: #ecfdf5;
+    -fx-border-color: #a7f3d0;
+    -fx-text-fill: #065f46;
+}
