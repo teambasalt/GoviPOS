@@ -39,11 +39,9 @@
                    styleClass="tx-mode-icon-box">
             <Label text="💵" styleClass="tx-mode-icon"/>
         </StackPane>
-        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+        <VBox spacing="2.0" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
             <Label fx:id="cashTitleLabel" text="Cash Sale"
                    styleClass="tx-mode-title"/>
-            <Label fx:id="cashSubtitleLabel" text="Immediate settlement"
-                   styleClass="tx-mode-subtitle"/>
         </VBox>
         <StackPane fx:id="cashTickBadge" prefWidth="24.0" prefHeight="24.0"
                    styleClass="tx-mode-tick-badge">
@@ -59,11 +57,9 @@
                    styleClass="tx-mode-icon-box">
             <Label text="💳" styleClass="tx-mode-icon"/>
         </StackPane>
-        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+        <VBox spacing="2.0" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
             <Label fx:id="creditTitleLabel" text="Credit Sales"
                    styleClass="tx-mode-title"/>
-            <Label fx:id="creditSubtitleLabel" text="Charge to cooperative account"
-                   styleClass="tx-mode-subtitle"/>
         </VBox>
         <StackPane fx:id="creditTickBadge" prefWidth="24.0" prefHeight="24.0"
                    styleClass="tx-mode-tick-badge">
