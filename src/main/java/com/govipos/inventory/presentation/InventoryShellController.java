@@ -2,8 +2,10 @@ package com.govipos.inventory.presentation;
 
 import com.govipos.inventory.application.service.AddItemService;
 import com.govipos.inventory.application.service.AddSupplierService;
+import com.govipos.inventory.application.service.GrnService;
 import com.govipos.inventory.application.service.InventoryDashboardService;
 import com.govipos.inventory.domain.model.InventoryAction;
+import com.govipos.inventory.infrastructure.api.GrnApiClient;
 import com.govipos.inventory.infrastructure.api.ProductApiClient;
 import com.govipos.inventory.infrastructure.api.SupplierApiClient;
 import java.io.IOException;
@@ -25,6 +27,7 @@ public class InventoryShellController {
     private static final double DESIGN_WIDTH = 1366.0;
     private static final double CONTAINER_WIDTH = 1046.0;
     private static final double SUPPLIER_CONTAINER_WIDTH = 900.0;
+    private static final double GRN_CONTAINER_WIDTH = 1120.0;
     private static final double DESIGN_TOP_GAP = 70.0;
     private static final double SUPPLIER_TOP_GAP = 32.0;
     private static final double DESIGN_FREE_SPACE = 178.0;
@@ -41,6 +44,7 @@ public class InventoryShellController {
     private final InventoryDashboardService dashboardService = new InventoryDashboardService();
     private final AddItemService addItemService = new AddItemService(new ProductApiClient());
     private final AddSupplierService addSupplierService = new AddSupplierService(new SupplierApiClient());
+    private final GrnService grnService = new GrnService(new GrnApiClient());
 
     private boolean isDashboardLoaded = false;
 
@@ -53,7 +57,9 @@ public class InventoryShellController {
     }
 
     private void applyCurrentActionView(InventoryAction action) {
-        if (action == InventoryAction.ADD_NEW_SUPPLIER || action == InventoryAction.ADD_NEW_ITEM) {
+        if (action == InventoryAction.ADD_NEW_SUPPLIER
+                || action == InventoryAction.ADD_NEW_ITEM
+                || action == InventoryAction.ADD_GRN) {
             isDashboardLoaded = false;
             if (centerScrollPane != null) {
                 centerScrollPane.setFitToHeight(false);
@@ -63,6 +69,8 @@ public class InventoryShellController {
             loadBackToInventoryHubHeader();
             if (action == InventoryAction.ADD_NEW_ITEM) {
                 loadAddNewItemModule();
+            } else if (action == InventoryAction.ADD_GRN) {
+                loadAddGrnModule();
             } else {
                 loadAddNewSupplierModule();
             }
@@ -92,6 +100,24 @@ public class InventoryShellController {
 
         subHeader.getChildren().add(backBtn);
         setTopBarContent(subHeader);
+    }
+
+    private void loadAddGrnModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/inventory/grn/GrnEntryView.fxml"));
+            Node view = loader.load();
+            GrnEntryController controller = loader.getController();
+            controller.init(
+                    sessionContext,
+                    dashboardService,
+                    grnService,
+                    () -> dashboardService.selectAction(sessionContext, InventoryAction.ADD_NEW_SUPPLIER),
+                    () -> dashboardService.selectAction(sessionContext, InventoryAction.ADD_NEW_ITEM)
+            );
+            setDashboardContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load GrnEntryView.fxml", e);
+        }
     }
 
     private void loadAddNewItemModule() {
@@ -162,9 +188,14 @@ public class InventoryShellController {
             if (w <= 0 || viewportHeight <= 0) {
                 return;
             }
-            boolean isFormView = sessionContext.getCurrentAction() == InventoryAction.ADD_NEW_SUPPLIER
-                    || sessionContext.getCurrentAction() == InventoryAction.ADD_NEW_ITEM;
-            double targetWidth = isFormView ? SUPPLIER_CONTAINER_WIDTH : CONTAINER_WIDTH;
+            InventoryAction currentAction = sessionContext.getCurrentAction();
+            boolean isGrnView = currentAction == InventoryAction.ADD_GRN;
+            boolean isFormView = currentAction == InventoryAction.ADD_NEW_SUPPLIER
+                    || currentAction == InventoryAction.ADD_NEW_ITEM
+                    || isGrnView;
+            double targetWidth = isGrnView
+                    ? GRN_CONTAINER_WIDTH
+                    : (isFormView ? SUPPLIER_CONTAINER_WIDTH : CONTAINER_WIDTH);
             double cw;
             if (isFormView) {
                 cw = Math.max(0, Math.min(w - 2 * MIN_SIDE_MARGIN, targetWidth));

@@ -29,7 +29,7 @@ def reset_test_database():
     Base.metadata.create_all(bind=test_engine)
     yield
     with test_engine.begin() as conn:
-        conn.execute(text("TRUNCATE TABLE suppliers RESTART IDENTITY"))
+        conn.execute(text("TRUNCATE TABLE suppliers RESTART IDENTITY CASCADE"))
 
 
 def override_get_db():
