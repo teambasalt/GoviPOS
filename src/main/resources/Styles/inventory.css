@@ -547,3 +547,175 @@
     -fx-font-size: 12px;
     -fx-text-fill: -govi-amber-text;
 }
+
+/* ---------- GRN Entry Screen (GrnEntryView.fxml) ---------- */
+.grn-header-field-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10px;
+    -fx-text-fill: -govi-green-mint-soft;
+}
+
+.grn-header-readonly {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(255, 255, 255, 0.20);
+    -fx-border-radius: 8;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+    -fx-padding: 0 12 0 12;
+}
+
+.grn-header-input,
+.grn-header-date,
+.grn-header-combo {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(255, 255, 255, 0.25);
+    -fx-border-radius: 8;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.grn-header-mini-btn {
+    -fx-background-color: -govi-green-mid-alt;
+    -fx-background-radius: 6;
+    -fx-padding: 2 8 2 8;
+    -fx-text-fill: -govi-white;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10px;
+    -fx-cursor: hand;
+}
+
+.grn-header-mini-btn:hover {
+    -fx-background-color: -govi-green-accent;
+}
+
+.grn-card-heading {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 15px;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.grn-card-subtext {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.grn-coming-soon-btn {
+    -fx-background-color: -govi-surface-muted;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.grn-inline-link-btn {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-green-emerald;
+    -fx-cursor: hand;
+}
+
+.grn-inline-link-btn:hover {
+    -fx-underline: true;
+}
+
+.grn-form-date {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-font-family: sans-serif;
+    -fx-font-size: 12px;
+}
+
+.grn-markup-badge {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-background-radius: 6;
+    -fx-padding: 2 8 2 8;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.grn-line-total-box {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 8;
+    -fx-padding: 0 14 0 14;
+}
+
+.grn-line-total-currency {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-green-mint-soft;
+}
+
+.grn-line-total-value {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 15px;
+    -fx-text-fill: -govi-white;
+}
+
+.grn-items-table {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.grn-items-table .column-header-background {
+    -fx-background-color: -govi-surface-light;
+}
+
+.grn-items-table .column-header .label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-text-secondary;
+}
+
+.grn-table-edit-btn {
+    -fx-background-color: -govi-blue-bg;
+    -fx-background-radius: 6;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -govi-blue-text;
+    -fx-cursor: hand;
+}
+
+.grn-table-del-btn {
+    -fx-background-color: -govi-danger-bg;
+    -fx-background-radius: 6;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -govi-danger-text;
+    -fx-cursor: hand;
+}
+
+.grn-grand-total-value {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 20px;
+    -fx-text-fill: -govi-green-deep;
+}

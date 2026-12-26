@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="grnRoot"
+      alignment="TOP_CENTER"
+      spacing="16.0"
+      fillWidth="true"
+      prefWidth="1120.0"
+      maxWidth="1120.0"
+      styleClass="supplier-canvas"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.inventory.presentation.GrnEntryController">
+
+    <!-- 1. Header Card (GRN No, Supplier, Invoice No, Receiving Date) -->
+    <VBox spacing="14.0" styleClass="supplier-title-card">
+        <padding>
+            <Insets top="18.0" right="24.0" bottom="18.0" left="24.0"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label text="Goods Received Note Entry" styleClass="supplier-title-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="statusToastLabel"
+                   text=""
+                   visible="false"
+                   managed="false"
+                   wrapText="true"
+                   maxWidth="460.0"
+                   styleClass="supplier-status-toast"/>
+        </HBox>
+
+        <HBox spacing="14.0" alignment="BOTTOM_LEFT">
+            <!-- Auto GRN Number (Read-only) -->
+            <VBox spacing="4.0" prefWidth="175.0">
+                <Label text="GRN NUMBER" styleClass="grn-header-field-label"/>
+                <TextField fx:id="grnNoField"
+                           text="Auto (B01)"
+                           editable="false"
+                           focusTraversable="false"
+                           minHeight="38.0" prefHeight="38.0"
+                           styleClass="grn-header-readonly"/>
+            </VBox>
+
+            <!-- Supplier Dropdown + Add New Supplier -->
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS" minWidth="240.0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="SUPPLIER / VENDOR *" styleClass="grn-header-field-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="addNewSupplierBtn"
+                            text="+ Add New Supplier"
+                            onAction="#onOpenAddSupplier"
+                            styleClass="grn-header-mini-btn"/>
+                </HBox>
+                <ComboBox fx:id="supplierComboBox"
+                          promptText="Select supplier"
+                          maxWidth="Infinity"
+                          minHeight="38.0" prefHeight="38.0"
+                          styleClass="grn-header-combo, govi-dropdown"/>
+            </VBox>
+
+            <!-- Supplier Invoice Number -->
+            <VBox spacing="4.0" prefWidth="190.0">
+                <Label text="SUPPLIER INVOICE NO *" styleClass="grn-header-field-label"/>
+                <TextField fx:id="invoiceNoField"
+                           promptText="e.g., INV-2026-001"
+                           minHeight="38.0" prefHeight="38.0"
+                           styleClass="grn-header-input"/>
+            </VBox>
+
+            <!-- Receiving Date -->
+            <VBox spacing="4.0" prefWidth="165.0">
+                <Label text="RECEIVING DATE *" styleClass="grn-header-field-label"/>
+                <DatePicker fx:id="receivedDatePicker"
+                            maxWidth="Infinity"
+                            minHeight="38.0" prefHeight="38.0"
+                            styleClass="grn-header-date"/>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <!-- 2. Item Entry Form Card -->
+    <VBox fx:id="itemFormCard" spacing="14.0" styleClass="supplier-form-card">
+        <padding>
+            <Insets top="20.0" right="24.0" bottom="22.0" left="24.0"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <VBox spacing="2.0">
+                <Label text="Add Items" styleClass="grn-card-heading"/>
+                <Label text="Search an active product and enter batch details" styleClass="grn-card-subtext"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="scanInvoiceBtn"
+                    text="Scan Invoice (Coming soon)"
+                    disable="true"
+                    styleClass="grn-coming-soon-btn"/>
+        </HBox>
+
+        <!-- Row 1: Searchable Product Dropdown, Batch No, Mfg Date, Expiry Date -->
+        <HBox spacing="14.0" alignment="TOP_LEFT">
+            <VBox spacing="5.0" HBox.hgrow="ALWAYS" minWidth="280.0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="1. PRODUCT (ACTIVE ONLY) *" styleClass="supplier-field-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="addNewItemBtn"
+                            text="+ Add New Item"
+                            onAction="#onOpenAddItem"
+                            styleClass="grn-inline-link-btn"/>
+                </HBox>
+                <HBox fx:id="productInputBox" alignment="CENTER_LEFT"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="supplier-input-box">
+                    <ComboBox fx:id="productComboBox"
+                              promptText="Type to search active product..."
+                              editable="true"
+                              maxWidth="Infinity"
+                              HBox.hgrow="ALWAYS"
+                              styleClass="item-combo-box, govi-dropdown"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="5.0" prefWidth="190.0">
+                <Label text="2. BATCH NUMBER *" styleClass="supplier-field-label"/>
+                <HBox fx:id="batchInputBox" alignment="CENTER_LEFT"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="supplier-input-box">
+                    <TextField fx:id="batchNoField"
+                               promptText="e.g., LOT-2026-01"
+                               HBox.hgrow="ALWAYS"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="5.0" prefWidth="165.0">
+                <Label text="3. MFG DATE" styleClass="supplier-field-label"/>
+                <DatePicker fx:id="mfgDatePicker"
+                            promptText="Optional"
+                            maxWidth="Infinity"
+                            minHeight="42.0" prefHeight="42.0"
+                            styleClass="grn-form-date"/>
+            </VBox>
+
+            <VBox spacing="5.0" prefWidth="165.0">
+                <Label text="4. EXPIRY DATE" styleClass="supplier-field-label"/>
+                <DatePicker fx:id="expiryDatePicker"
+                            promptText="Optional"
+                            maxWidth="Infinity"
+                            minHeight="42.0" prefHeight="42.0"
+                            styleClass="grn-form-date"/>
+            </VBox>
+        </HBox>
+
+        <!-- Row 2: Qty + Unit, Unit Cost, Unit Sale Price + Markup, Line Total, Add Item -->
+        <HBox spacing="14.0" alignment="BOTTOM_LEFT">
+            <VBox spacing="5.0" prefWidth="185.0">
+                <Label text="5. QTY &amp; UNIT *" styleClass="supplier-field-label"/>
+                <HBox fx:id="qtyInputBox" alignment="CENTER_LEFT" spacing="8.0"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="supplier-input-box">
+                    <TextField fx:id="qtyField"
+                               promptText="e.g., 40"
+                               HBox.hgrow="ALWAYS"
+                               styleClass="supplier-text-input"/>
+                    <Label fx:id="unitSuffixLabel" text="unit" styleClass="item-currency-prefix"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="5.0" prefWidth="185.0">
+                <Label text="6. UNIT COST (RS.) *" styleClass="supplier-field-label"/>
+                <HBox fx:id="costInputBox" alignment="CENTER_LEFT" spacing="6.0"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="supplier-input-box">
+                    <Label text="Rs." styleClass="item-currency-prefix"/>
+                    <TextField fx:id="costPriceField"
+                               promptText="0.00"
+                               HBox.hgrow="ALWAYS"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="5.0" prefWidth="210.0">
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <Label text="7. SALE PRICE (RS.) *" styleClass="supplier-field-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="markupBadgeLabel" text="MARKUP: 0.0%" styleClass="grn-markup-badge"/>
+                </HBox>
+                <HBox fx:id="saleInputBox" alignment="CENTER_LEFT" spacing="6.0"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="supplier-input-box">
+                    <Label text="Rs." styleClass="item-currency-prefix"/>
+                    <TextField fx:id="salePriceField"
+                               promptText="0.00"
+                               HBox.hgrow="ALWAYS"
+                               styleClass="supplier-text-input"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="5.0" HBox.hgrow="ALWAYS" minWidth="180.0">
+                <Label text="8. LINE TOTAL (RS.)" styleClass="supplier-field-label"/>
+                <HBox alignment="CENTER_LEFT"
+                      minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                      styleClass="grn-line-total-box">
+                    <Label text="LKR" styleClass="grn-line-total-currency"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lineTotalLabel" text="Rs. 0.00" styleClass="grn-line-total-value"/>
+                </HBox>
+            </VBox>
+
+            <Button fx:id="addItemBtn"
+                    text="+ Add Item [Enter]"
+                    minWidth="175.0" prefWidth="185.0"
+                    minHeight="42.0" prefHeight="42.0"
+                    onAction="#onAddOrUpdateItem"
+                    styleClass="supplier-submit-btn"/>
+        </HBox>
+
+        <Label fx:id="itemErrorLabel"
+               text=""
+               visible="false"
+               managed="false"
+               wrapText="true"
+               styleClass="supplier-error-label"/>
+
+        <Label fx:id="itemWarningLabel"
+               text=""
+               visible="false"
+               managed="false"
+               wrapText="true"
+               maxWidth="Infinity"
+               styleClass="item-warning-banner"/>
+    </VBox>
+
+    <!-- 3. Added Items Table Card -->
+    <VBox spacing="12.0" styleClass="supplier-form-card">
+        <padding>
+            <Insets top="18.0" right="24.0" bottom="18.0" left="24.0"/>
+        </padding>
+
+        <Label text="ADDED ITEMS" styleClass="supplier-section-label"/>
+
+        <TableView fx:id="itemsTable"
+                   prefHeight="230.0"
+                   minHeight="180.0"
+                   styleClass="grn-items-table">
+            <columns>
+                <TableColumn fx:id="colProduct" text="ITEM DESCRIPTION" prefWidth="240.0"/>
+                <TableColumn fx:id="colBatch" text="BATCH / LOT #" prefWidth="120.0"/>
+                <TableColumn fx:id="colDates" text="MFG / EXPIRY" prefWidth="150.0"/>
+                <TableColumn fx:id="colQty" text="QTY" prefWidth="95.0"/>
+                <TableColumn fx:id="colCost" text="UNIT COST (RS.)" prefWidth="115.0"/>
+                <TableColumn fx:id="colSale" text="SALE / MARKUP" prefWidth="135.0"/>
+                <TableColumn fx:id="colTotal" text="LINE TOTAL (RS.)" prefWidth="125.0"/>
+                <TableColumn fx:id="colActions" text="ACTION" prefWidth="90.0"/>
+            </columns>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label fx:id="itemsCountLabel" text="0 items added" styleClass="grn-card-subtext"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="GRAND TOTAL:" styleClass="supplier-section-label"/>
+            <Label fx:id="grandTotalLabel" text="Rs. 0.00" styleClass="grn-grand-total-value"/>
+        </HBox>
+    </VBox>
+
+    <!-- 4. Footer Action Bar -->
+    <HBox alignment="CENTER_RIGHT"
+          minHeight="68.0" prefHeight="68.0" maxHeight="68.0"
+          spacing="14.0"
+          styleClass="supplier-footer-bar">
+        <padding>
+            <Insets left="24.0" right="24.0"/>
+        </padding>
+
+        <Button fx:id="clearGrnBtn"
+                text="New / Clear GRN"
+                minHeight="40.0" prefHeight="40.0"
+                onAction="#onClearAll"
+                styleClass="supplier-cancel-btn"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="printBtn"
+                text="Print"
+                disable="true"
+                minWidth="120.0" prefWidth="130.0"
+                minHeight="40.0" prefHeight="40.0"
+                onAction="#onPrint"
+                styleClass="supplier-cancel-btn"/>
+
+        <Button fx:id="submitGrnBtn"
+                text="✓  Submit GRN"
+                minWidth="180.0" prefWidth="195.0"
+                minHeight="40.0" prefHeight="40.0"
+                onAction="#onSubmitGrn"
+                styleClass="supplier-submit-btn"/>
+    </HBox>
+
+</VBox>
