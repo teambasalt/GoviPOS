@@ -3,12 +3,15 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth_routes import router as auth_router
+from app.database import get_db
 from app.routes import (
     categories_router,
     grns_router,
     products_router,
     router as suppliers_router,
 )
+from app.schemas import HealthResponse
 
 # Create the FastAPI application
 app = FastAPI(
@@ -17,12 +20,15 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# Register all domain and authentication routers
 app.include_router(suppliers_router)
 app.include_router(categories_router)
 app.include_router(products_router)
 app.include_router(grns_router)
+app.include_router(auth_router)
 
-# Health check endpoint for the backend and database
+
+# Health check endpoint for the backend server and PostgreSQL database
 @app.get(
     "/health",
     response_model=HealthResponse,
@@ -35,11 +41,13 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
         raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,  # Return a 503 error if the database connection fails
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database connection unavailable.",
         ) from exc
 
-@app.get("/health", tags=["System"])
-def health_check():
-    return {"status": "ok"}
+    return HealthResponse(
+        status="ok",
+        service="govipos-api",
+        database="connected",
+    )
 

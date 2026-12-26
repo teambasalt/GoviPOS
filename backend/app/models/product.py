@@ -1,12 +1,8 @@
-<<<<<<< HEAD:backend/app/models.py
-from datetime import date, datetime
-=======
-"""Category and Product ORM models (`categories` and `products` tables) for Inventory Manager."""
+"""Category, Product, GRN, Batch, and StockMovement ORM models for Inventory Manager."""
 
 from __future__ import annotations
 
-from datetime import datetime
->>>>>>> origin/dev:backend/app/models/product.py
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -69,7 +65,6 @@ class Product(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-<<<<<<< HEAD:backend/app/models.py
     category: Mapped[Category] = relationship("Category", lazy="joined")
 
 
@@ -151,6 +146,3 @@ class StockMovement(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
-=======
-    category: Mapped[Category] = relationship("Category", lazy="joined")
->>>>>>> origin/dev:backend/app/models/product.py
