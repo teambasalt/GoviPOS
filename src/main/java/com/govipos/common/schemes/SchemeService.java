@@ -8,9 +8,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -35,6 +39,35 @@ public class SchemeService {
 
     public int countActiveSchemes() throws SQLException {
         return schemeDao.countActiveSchemes();
+    }
+
+    /**
+     * Loads available product categories by combining distinct categories from the local
+     * products.category table column with the central catalog base categories (deduplicated case-insensitively).
+     */
+    public List<String> getAvailableProductCategories() throws SQLException {
+        List<String> combined = new ArrayList<>();
+        Set<String> seenLower = new LinkedHashSet<>();
+
+        for (String baseCat : Scheme.DEFAULT_CATEGORIES) {
+            if (baseCat != null && !baseCat.isBlank()) {
+                String trimmed = baseCat.trim();
+                if (seenLower.add(trimmed.toLowerCase(Locale.ROOT))) {
+                    combined.add(trimmed);
+                }
+            }
+        }
+
+        for (String dbCat : schemeDao.findDistinctProductCategories()) {
+            if (dbCat != null && !dbCat.isBlank()) {
+                String trimmed = dbCat.trim();
+                if (seenLower.add(trimmed.toLowerCase(Locale.ROOT))) {
+                    combined.add(trimmed);
+                }
+            }
+        }
+
+        return List.copyOf(combined);
     }
 
     public Scheme createScheme(
