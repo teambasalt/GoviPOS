@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.models.auth import Role, UserAccount, UserRole, UserStatus
 from app.models.branch import Branch, BranchStatus
-from app.schemas import validate_staff_id_value
+from app.schemas import normalize_role_code_value, validate_staff_id_value
 
 # Canonical role codes matching app.db.seed_roles.DEFAULT_ROLES.
 ADMIN_ROLE_CODE = "ADMIN"
@@ -36,7 +36,10 @@ BRANCH_REQUIRED_ROLE_CODES: frozenset[str] = frozenset(
 MAX_STAFF_ID_NUMBER = 99_999
 _EMP_DB_PATTERN = "^EMP-[0-9]{5}$"
 
-# Email & password validation constants aligned with user_accounts column types.
+# Full name, email & password validation constants aligned with user_accounts column types.
+MIN_FULL_NAME_LENGTH = 2
+MAX_FULL_NAME_LENGTH = 150
+TEMP_STAFF_NAME_PREFIX = "Temp "
 MAX_EMAIL_LENGTH = 255
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
@@ -185,16 +188,50 @@ def validate_password_strength(plain_password: str) -> str:
     return plain_password
 
 
+def validate_staff_full_name(
+    full_name: str,
+    *,
+    field_label: str = "Full name",
+    disallow_temp_prefix: bool = True,
+) -> str:
+    """Validate and normalize a staff member's full name for registration and seeding."""
+    if not isinstance(full_name, str) or not full_name.strip():
+        raise StaffValidationError(f"{field_label} is required.")
+
+    cleaned = " ".join(full_name.strip().split())
+    if len(cleaned) < MIN_FULL_NAME_LENGTH or len(cleaned) > MAX_FULL_NAME_LENGTH:
+        raise StaffValidationError(
+            f"{field_label} must be between {MIN_FULL_NAME_LENGTH} and {MAX_FULL_NAME_LENGTH} characters."
+        )
+    if disallow_temp_prefix and cleaned.startswith(TEMP_STAFF_NAME_PREFIX):
+        raise StaffValidationError(
+            f"Real staff {field_label.lower()} cannot start with '{TEMP_STAFF_NAME_PREFIX}'."
+        )
+    return cleaned
+
+
 def get_role_by_code(session: Session, role_code: str) -> Role:
     """Load an existing Role record by its canonical code (e.g., ADMIN, CASHIER)."""
-    if not isinstance(role_code, str) or not role_code.strip():
-        raise StaffValidationError("Please select a valid staff role.")
+    try:
+        normalized_code = normalize_role_code_value(role_code)
+    except ValueError as exc:
+        raise StaffValidationError("Please select a valid staff role.") from exc
 
-    normalized_code = role_code.strip().upper()
     role = session.scalar(select(Role).where(Role.code == normalized_code))
     if role is None:
         raise StaffValidationError(f"Role '{normalized_code}' does not exist.")
     return role
+
+
+def get_active_user_role(session: Session, user_id: int) -> UserRole | None:
+    """Return the single active, unrevoked UserRole record for ``user_id``, if any."""
+    return session.scalar(
+        select(UserRole).where(
+            UserRole.user_id == user_id,
+            UserRole.is_active.is_(True),
+            UserRole.revoked_at.is_(None),
+        )
+    )
 
 
 def validate_branch_for_role(
@@ -277,12 +314,7 @@ def assign_single_active_role(
     target_branch = validate_branch_for_role(session, target_role.code, branch_id)
     resolved_branch_id = target_branch.id if target_branch is not None else None
 
-    current_active = session.scalar(
-        select(UserRole).where(
-            UserRole.user_id == account.id,
-            UserRole.is_active.is_(True),
-        )
-    )
+    current_active = get_active_user_role(session, account.id)
 
     account.branch_id = resolved_branch_id
 

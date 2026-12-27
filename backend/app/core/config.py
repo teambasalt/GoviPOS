@@ -35,3 +35,30 @@ def get_database_url(target: str = "dev") -> str:
             f"Copy '.env.example' to '.env' in '{REPO_ROOT}' and configure your local PostgreSQL credentials."
         )
     return url
+
+
+DEFAULT_SESSION_TTL_MINUTES = 480
+MAX_SESSION_TTL_MINUTES = 43_200
+
+
+def get_session_ttl_minutes() -> int:
+    """Return the server-side login session lifetime in minutes from ``SESSION_TTL_MINUTES``.
+
+    Defaults to 480 minutes (8 hours) when unset so standard POS shifts stay uninterrupted.
+    """
+    raw_value = os.getenv("SESSION_TTL_MINUTES", "").strip()
+    if not raw_value:
+        return DEFAULT_SESSION_TTL_MINUTES
+
+    try:
+        minutes = int(raw_value)
+    except ValueError as exc:
+        raise RuntimeError(
+            "Invalid 'SESSION_TTL_MINUTES' value in environment; expected a positive integer."
+        ) from exc
+
+    if minutes <= 0 or minutes > MAX_SESSION_TTL_MINUTES:
+        raise RuntimeError(
+            f"'SESSION_TTL_MINUTES' must be between 1 and {MAX_SESSION_TTL_MINUTES} minutes."
+        )
+    return minutes

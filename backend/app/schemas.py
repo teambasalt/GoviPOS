@@ -51,6 +51,14 @@ def validate_staff_id_value(value: str) -> str:
 
     return normalized
 
+
+def normalize_role_code_value(value: object) -> str:
+    """Validate and normalize a staff role code (e.g., '  cashier  ' -> 'CASHIER')."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Please select your assigned staff role.")
+    return value.strip().upper()
+
+
 # Shared Pydantic model for validating Staff ID inputs across future auth endpoints.
 class StaffIdInput(BaseModel):
     """Reusable request schema validating Staff ID input format and normalization."""
@@ -86,9 +94,7 @@ class CredentialVerifyRequest(BaseModel):
     @field_validator("role_code", mode="before")
     @classmethod
     def validate_role_code(cls, value: object) -> str:
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError("Please select your assigned staff role.")
-        return value.strip().upper()
+        return normalize_role_code_value(value)
 
 
 class CredentialVerifyResponse(BaseModel):

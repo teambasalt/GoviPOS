@@ -29,17 +29,17 @@ from app.db.seed_temp_staff import _TEMP_ACCOUNT_NAME_PREFIX
 from app.db.session import create_session_factory
 from app.db.staff_integrity import (
     ADMIN_ROLE_CODE,
+    MAX_FULL_NAME_LENGTH,
+    MIN_FULL_NAME_LENGTH,
     StaffValidationError,
     assign_single_active_role,
     generate_next_staff_id,
     normalize_and_validate_email,
     validate_password_strength,
+    validate_staff_full_name,
 )
 from app.models.auth import Role, UserAccount, UserRole, UserStatus
 from app.models.branch import Branch, BranchStatus
-
-MIN_FULL_NAME_LENGTH = 2
-MAX_FULL_NAME_LENGTH = 150
 
 _PLACEHOLDER_PASSWORDS: frozenset[str] = frozenset(
     {
@@ -74,22 +74,16 @@ class AdminSeedResult:
 
 
 def validate_admin_full_name(full_name: str) -> str:
-    """Validate and normalize the initial Admin's full name."""
+    """Validate and normalize the initial Admin's full name using the shared staff name helper."""
     if not isinstance(full_name, str) or not full_name.strip():
         raise StaffValidationError(
             "Missing 'INITIAL_ADMIN_FULL_NAME'. Configure it in your local git-ignored '.env' file."
         )
-
-    cleaned = " ".join(full_name.strip().split())
-    if len(cleaned) < MIN_FULL_NAME_LENGTH or len(cleaned) > MAX_FULL_NAME_LENGTH:
-        raise StaffValidationError(
-            f"Admin full name must be between {MIN_FULL_NAME_LENGTH} and {MAX_FULL_NAME_LENGTH} characters."
-        )
-    if cleaned.startswith(_TEMP_ACCOUNT_NAME_PREFIX):
-        raise StaffValidationError(
-            f"Real Admin full name cannot start with '{_TEMP_ACCOUNT_NAME_PREFIX}'."
-        )
-    return cleaned
+    return validate_staff_full_name(
+        full_name,
+        field_label="Admin full name",
+        disallow_temp_prefix=True,
+    )
 
 
 def resolve_initial_admin_config(
