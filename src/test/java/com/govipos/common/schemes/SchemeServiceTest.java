@@ -2,6 +2,7 @@ package com.govipos.common.schemes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,6 +15,7 @@ import com.govipos.cashier.infrastructure.persistence.ProductDao;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -142,5 +144,70 @@ class SchemeServiceTest {
                 List.of("Fertilizer", "Seed", "Pesticide", "Agrochemical", "Herbicide", "Organic Amendment"),
                 updatedCategories
         );
+    }
+
+    @Test
+    void productSpecificSchemeAppliesOnlyToSelectedProductsAndNotWholeCategory() throws Exception {
+        ProductDao productDao = new ProductDao(dbManager);
+        Product urea30kg = new Product(
+                "PROD-U30", "890900001", "BATCH-U30", "Urea Fertilizer 30kg",
+                "Fertilizer", "bag", new BigDecimal("2600.00"), false, null
+        );
+        Product urea15kg = new Product(
+                "PROD-U15", "890900002", "BATCH-U15", "Urea Fertilizer 15kg",
+                "Fertilizer", "bag", new BigDecimal("1500.00"), false, null
+        );
+        Product tsp50kg = new Product(
+                "PROD-TSP", "890900003", "BATCH-TSP", "TSP Fertilizer 50kg",
+                "Fertilizer", "bag", new BigDecimal("3100.00"), false, null
+        );
+        productDao.saveProduct(urea30kg);
+        productDao.saveProduct(urea15kg);
+        productDao.saveProduct(tsp50kg);
+
+        // Search narrowed by category chip + keyword
+        List<Product> searchMatches = schemeService.searchProducts("30kg urea", Set.of("Fertilizer"));
+        assertEquals(1, searchMatches.size());
+        assertEquals("PROD-U30", searchMatches.get(0).productId());
+
+        // Create scheme targeted ONLY at 30kg Urea (max price Rs. 2,000.00)
+        Scheme targetedScheme = schemeService.createScheme(
+                "30KG Urea Max Price Scheme",
+                SchemeType.CONTROLLED_PRICE,
+                "2000.00",
+                "Fertilizer",
+                "31 Dec 2027",
+                List.of(urea30kg)
+        );
+        assertEquals("Urea Fertilizer 30kg", targetedScheme.applicableTo());
+
+        List<Scheme> activeSchemes = schemeService.getActiveSchemes();
+
+        // 30kg Urea gets capped to Rs. 2,000.00
+        CartItem urea30Line = schemeService.buildCartItemWithAutoScheme(urea30kg, 1, activeSchemes);
+        assertNotNull(urea30Line.appliedScheme());
+        assertEquals(new BigDecimal("2000.00"), urea30Line.unitPrice());
+
+        // 15kg Urea and TSP 50kg (same Fertilizer category!) MUST NOT receive the 30kg Urea scheme
+        CartItem urea15Line = schemeService.buildCartItemWithAutoScheme(urea15kg, 1, activeSchemes);
+        assertNull(urea15Line.appliedScheme());
+        assertEquals(new BigDecimal("1500.00"), urea15Line.unitPrice());
+
+        CartItem tspLine = schemeService.buildCartItemWithAutoScheme(tsp50kg, 1, activeSchemes);
+        assertNull(tspLine.appliedScheme());
+        assertEquals(new BigDecimal("3100.00"), tspLine.unitPrice());
+
+        // Updating scheme to target BOTH 30kg Urea and TSP 50kg updates summary & matching
+        Scheme updated = schemeService.updateScheme(
+                targetedScheme,
+                "Selected Fertilizer Cap",
+                SchemeType.CONTROLLED_PRICE,
+                "2000.00",
+                "Fertilizer",
+                "31 Dec 2027",
+                List.of(urea30kg, tsp50kg)
+        );
+        assertEquals("2 Products", updated.applicableTo());
+        assertEquals(2, schemeService.getSchemeTargetProducts(updated.schemeId()).size());
     }
 }

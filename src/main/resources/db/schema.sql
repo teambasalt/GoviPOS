@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS schemes (
     updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS scheme_products (
+    scheme_id    TEXT NOT NULL REFERENCES schemes(scheme_id) ON DELETE CASCADE,
+    product_id   TEXT NOT NULL,
+    product_name TEXT NOT NULL DEFAULT '',
+    barcode      TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (scheme_id, product_id)
+);
+
 CREATE TABLE IF NOT EXISTS products (
     product_id    TEXT PRIMARY KEY,
     barcode       TEXT NOT NULL,

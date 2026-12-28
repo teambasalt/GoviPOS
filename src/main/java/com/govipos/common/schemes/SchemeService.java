@@ -4,14 +4,18 @@ import com.govipos.cashier.domain.model.CartItem;
 import com.govipos.cashier.domain.model.Product;
 import com.govipos.cashier.domain.model.Scheme;
 import com.govipos.cashier.domain.model.Scheme.SchemeType;
+import com.govipos.cashier.domain.port.ProductRepository;
+import com.govipos.common.schemes.SchemeDao.SchemeProductTarget;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -19,14 +23,21 @@ import java.util.UUID;
 
 /**
  * Shared business logic for managing agro-retail schemes (Branch Manager)
+ * with specific product targeting (scheme_products join table) or category-wide fallback,
  * and automatically matching/applying schemes to products at checkout (Cashier).
  */
 public class SchemeService {
 
     private final SchemeDao schemeDao;
+    private final ProductRepository fallbackProductRepository;
 
     public SchemeService(SchemeDao schemeDao) {
+        this(schemeDao, null);
+    }
+
+    public SchemeService(SchemeDao schemeDao, ProductRepository fallbackProductRepository) {
         this.schemeDao = Objects.requireNonNull(schemeDao);
+        this.fallbackProductRepository = fallbackProductRepository;
     }
 
     public List<Scheme> getActiveSchemes() throws SQLException {
@@ -42,32 +53,71 @@ public class SchemeService {
     }
 
     /**
-     * Loads available product categories by combining distinct categories from the local
-     * products.category table column with the central catalog base categories (deduplicated case-insensitively).
+     * Loads available products from SQLite products table, falling back to an optional
+     * ProductRepository (e.g., HardcodedProductRepository) only when SQLite products is empty.
+     */
+    public List<Product> getAvailableProducts() throws SQLException {
+        List<Product> dbProducts = schemeDao.findAllProducts();
+        if (!dbProducts.isEmpty() || fallbackProductRepository == null) {
+            return dbProducts;
+        }
+        return fallbackProductRepository.findAll();
+    }
+
+    /**
+     * Loads available product categories by combining the central catalog base categories
+     * with distinct categories present in available products (deduplicated case-insensitively).
      */
     public List<String> getAvailableProductCategories() throws SQLException {
         List<String> combined = new ArrayList<>();
         Set<String> seenLower = new LinkedHashSet<>();
 
         for (String baseCat : Scheme.DEFAULT_CATEGORIES) {
-            if (baseCat != null && !baseCat.isBlank()) {
-                String trimmed = baseCat.trim();
-                if (seenLower.add(trimmed.toLowerCase(Locale.ROOT))) {
-                    combined.add(trimmed);
-                }
-            }
+            addUniqueCategory(combined, seenLower, baseCat);
         }
 
         for (String dbCat : schemeDao.findDistinctProductCategories()) {
-            if (dbCat != null && !dbCat.isBlank()) {
-                String trimmed = dbCat.trim();
-                if (seenLower.add(trimmed.toLowerCase(Locale.ROOT))) {
-                    combined.add(trimmed);
-                }
+            addUniqueCategory(combined, seenLower, dbCat);
+        }
+
+        if (fallbackProductRepository != null && schemeDao.findAllProducts().isEmpty()) {
+            for (Product product : fallbackProductRepository.findAll()) {
+                addUniqueCategory(combined, seenLower, product.category());
             }
         }
 
         return List.copyOf(combined);
+    }
+
+    /**
+     * Searches available products narrowed by optional multi-select categories and keyword tokens
+     * matching name, barcode, batch number, product ID, or category.
+     */
+    public List<Product> searchProducts(String query, Set<String> selectedCategories) throws SQLException {
+        List<Product> all = getAvailableProducts();
+        String trimmedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        String[] tokens = trimmedQuery.isEmpty() ? new String[0] : trimmedQuery.split("\\s+");
+
+        boolean filterByCategory = selectedCategories != null && !selectedCategories.isEmpty();
+        List<Product> results = new ArrayList<>();
+
+        for (Product product : all) {
+            if (filterByCategory && !matchesAnyCategory(product.category(), selectedCategories)) {
+                continue;
+            }
+            if (tokens.length > 0 && !matchesAllTokens(product, tokens)) {
+                continue;
+            }
+            results.add(product);
+        }
+        return results;
+    }
+
+    public List<SchemeProductTarget> getSchemeTargetProducts(String schemeId) throws SQLException {
+        if (schemeId == null || schemeId.isBlank()) {
+            return List.of();
+        }
+        return schemeDao.findTargetProducts(schemeId);
     }
 
     public Scheme createScheme(
@@ -77,22 +127,37 @@ public class SchemeService {
             String applicableTo,
             String validUntil
     ) throws SQLException {
+        return createScheme(name, schemeType, rawValue, applicableTo, validUntil, List.of());
+    }
+
+    public Scheme createScheme(
+            String name,
+            SchemeType schemeType,
+            String rawValue,
+            String applicableTo,
+            String validUntil,
+            List<Product> selectedProducts
+    ) throws SQLException {
         String cleanName = validateRequired(name, "Scheme Name");
         Objects.requireNonNull(schemeType, "Scheme Type is required");
-        String cleanCategory = validateRequired(applicableTo, "Applicable To category");
         String cleanDuration = validateRequired(validUntil, "Duration (Valid Until)");
         BigDecimal numericValue = parseSchemeValue(schemeType, rawValue);
 
+        List<SchemeProductTarget> targets = toUniqueTargets(selectedProducts);
+        String cleanApplicableTo = targets.isEmpty()
+                ? validateRequired(applicableTo, "Applicable To category or product")
+                : formatTargetSummary(targets);
+
         String schemeId = "SCH-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         BigDecimal controlledPrice = schemeType == SchemeType.CONTROLLED_PRICE ? numericValue : null;
-        String conditionDesc = buildConditionDescription(schemeType, numericValue, cleanCategory);
+        String conditionDesc = buildConditionDescription(schemeType, numericValue, cleanApplicableTo);
 
         Scheme scheme = new Scheme(
                 schemeId,
                 cleanName,
                 schemeType,
                 numericValue,
-                cleanCategory,
+                cleanApplicableTo,
                 conditionDesc,
                 "Ministry of Agriculture / Branch",
                 cleanDuration,
@@ -102,6 +167,7 @@ public class SchemeService {
                 false
         );
         schemeDao.saveScheme(scheme);
+        schemeDao.replaceTargetProducts(schemeId, targets);
         return scheme;
     }
 
@@ -113,22 +179,42 @@ public class SchemeService {
             String applicableTo,
             String validUntil
     ) throws SQLException {
+        return updateScheme(existing, name, schemeType, rawValue, applicableTo, validUntil, null);
+    }
+
+    public Scheme updateScheme(
+            Scheme existing,
+            String name,
+            SchemeType schemeType,
+            String rawValue,
+            String applicableTo,
+            String validUntil,
+            List<Product> selectedProducts
+    ) throws SQLException {
         Objects.requireNonNull(existing, "Existing scheme is required");
         String cleanName = validateRequired(name, "Scheme Name");
         Objects.requireNonNull(schemeType, "Scheme Type is required");
-        String cleanCategory = validateRequired(applicableTo, "Applicable To category");
         String cleanDuration = validateRequired(validUntil, "Duration (Valid Until)");
         BigDecimal numericValue = parseSchemeValue(schemeType, rawValue);
 
+        boolean replaceTargets = selectedProducts != null;
+        List<SchemeProductTarget> targets = replaceTargets
+                ? toUniqueTargets(selectedProducts)
+                : schemeDao.findTargetProducts(existing.schemeId());
+
+        String cleanApplicableTo = targets.isEmpty()
+                ? validateRequired(applicableTo, "Applicable To category or product")
+                : formatTargetSummary(targets);
+
         BigDecimal controlledPrice = schemeType == SchemeType.CONTROLLED_PRICE ? numericValue : null;
-        String conditionDesc = buildConditionDescription(schemeType, numericValue, cleanCategory);
+        String conditionDesc = buildConditionDescription(schemeType, numericValue, cleanApplicableTo);
 
         Scheme updated = new Scheme(
                 existing.schemeId(),
                 cleanName,
                 schemeType,
                 numericValue,
-                cleanCategory,
+                cleanApplicableTo,
                 conditionDesc,
                 existing.authority(),
                 cleanDuration,
@@ -138,6 +224,9 @@ public class SchemeService {
                 existing.deleted()
         );
         schemeDao.saveScheme(updated);
+        if (replaceTargets) {
+            schemeDao.replaceTargetProducts(existing.schemeId(), targets);
+        }
         return updated;
     }
 
@@ -146,7 +235,12 @@ public class SchemeService {
     }
 
     /**
-     * Finds the first active scheme matching a product (either by explicit schemeId or product category).
+     * Finds the first active scheme matching a product:
+     * 1) Explicit product.schemeId() match.
+     * 2) Specific product targeting via scheme_products (by product_id or barcode).
+     *    If a scheme has rows in scheme_products, it ONLY applies to those linked products
+     *    and never leaks onto unrelated products in the same category.
+     * 3) Category-wide match only for schemes that have NO rows in scheme_products.
      */
     public Optional<Scheme> findApplicableScheme(Product product, List<Scheme> activeSchemes) {
         if (product == null || activeSchemes == null || activeSchemes.isEmpty()) {
@@ -160,7 +254,18 @@ public class SchemeService {
             }
         }
         for (Scheme s : activeSchemes) {
-            if (s.active() && !s.deleted() && categoryMatches(product.category(), s.applicableTo())) {
+            if (!s.active() || s.deleted()) {
+                continue;
+            }
+            List<SchemeProductTarget> targets = loadTargetsSafely(s.schemeId());
+            if (!targets.isEmpty()) {
+                if (matchesAnyTargetProduct(product, targets)) {
+                    return Optional.of(s);
+                }
+                // Product-specific scheme: do not fall back to category matching
+                continue;
+            }
+            if (categoryMatches(product.category(), s.applicableTo())) {
                 return Optional.of(s);
             }
         }
@@ -244,8 +349,8 @@ public class SchemeService {
         if (productCategory == null || schemeApplicableTo == null) {
             return false;
         }
-        String p = productCategory.trim().toLowerCase();
-        String s = schemeApplicableTo.trim().toLowerCase();
+        String p = productCategory.trim().toLowerCase(Locale.ROOT);
+        String s = schemeApplicableTo.trim().toLowerCase(Locale.ROOT);
         if (p.equals(s) || p.contains(s) || s.contains(p)) {
             return true;
         }
@@ -260,15 +365,99 @@ public class SchemeService {
         return s.equals("seeds") && p.contains("seed");
     }
 
-    private static String buildConditionDescription(SchemeType type, BigDecimal value, String category) {
+    private List<SchemeProductTarget> loadTargetsSafely(String schemeId) {
+        try {
+            return schemeDao.findTargetProducts(schemeId);
+        } catch (SQLException ex) {
+            return List.of();
+        }
+    }
+
+    private static boolean matchesAnyTargetProduct(Product product, List<SchemeProductTarget> targets) {
+        for (SchemeProductTarget target : targets) {
+            if (product.productId() != null && product.productId().equalsIgnoreCase(target.productId())) {
+                return true;
+            }
+            if (product.barcode() != null && !product.barcode().isBlank()
+                    && target.barcode() != null && !target.barcode().isBlank()
+                    && product.barcode().equalsIgnoreCase(target.barcode())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesAnyCategory(String productCategory, Set<String> selectedCategories) {
+        for (String selected : selectedCategories) {
+            if (categoryMatches(productCategory, selected)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesAllTokens(Product product, String[] tokens) {
+        String haystack = (
+                safe(product.name()) + " "
+                + safe(product.barcode()) + " "
+                + safe(product.batchNo()) + " "
+                + safe(product.productId()) + " "
+                + safe(product.category())
+        ).toLowerCase(Locale.ROOT);
+        for (String token : tokens) {
+            if (!haystack.contains(token)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<SchemeProductTarget> toUniqueTargets(List<Product> products) {
+        if (products == null || products.isEmpty()) {
+            return List.of();
+        }
+        Map<String, SchemeProductTarget> unique = new LinkedHashMap<>();
+        for (Product product : products) {
+            if (product != null && product.productId() != null && !product.productId().isBlank()) {
+                unique.putIfAbsent(
+                        product.productId().trim(),
+                        new SchemeProductTarget(product.productId().trim(), safe(product.name()), safe(product.barcode()))
+                );
+            }
+        }
+        return List.copyOf(unique.values());
+    }
+
+    private static String formatTargetSummary(List<SchemeProductTarget> targets) {
+        if (targets.size() == 1) {
+            String singleName = targets.get(0).productName();
+            return singleName.isBlank() ? targets.get(0).productId() : singleName;
+        }
+        return targets.size() + " Products";
+    }
+
+    private static void addUniqueCategory(List<String> combined, Set<String> seenLower, String rawCategory) {
+        if (rawCategory != null && !rawCategory.isBlank()) {
+            String trimmed = rawCategory.trim();
+            if (seenLower.add(trimmed.toLowerCase(Locale.ROOT))) {
+                combined.add(trimmed);
+            }
+        }
+    }
+
+    private static String safe(String text) {
+        return text == null ? "" : text.trim();
+    }
+
+    private static String buildConditionDescription(SchemeType type, BigDecimal value, String targetLabel) {
         if (type == SchemeType.CONTROLLED_QUANTITY) {
             String qty = value.stripTrailingZeros().scale() <= 0
                     ? value.toBigInteger().toString()
                     : value.stripTrailingZeros().toPlainString();
-            return "Max purchase quantity: " + qty + " units • Applicable to " + category;
+            return "Max purchase quantity: " + qty + " units • Applicable to " + targetLabel;
         }
         String price = new DecimalFormat("#,##0.00").format(value.setScale(2, RoundingMode.HALF_UP));
-        return "Maximum retail price Rs. " + price + " • Applicable to " + category;
+        return "Maximum retail price Rs. " + price + " • Applicable to " + targetLabel;
     }
 
     private static String validateRequired(String input, String fieldLabel) {
