@@ -1,10 +1,12 @@
 package com.govipos.cashier.presentation;
 
 import com.govipos.cashier.application.service.CheckoutCalculationService;
+import com.govipos.cashier.application.service.CheckoutCartService;
 import com.govipos.cashier.application.service.TransactionModeService;
+import com.govipos.cashier.domain.port.ProductRepository;
 import com.govipos.cashier.infrastructure.persistence.CustomerCreditDao;
 import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
-import com.govipos.cashier.infrastructure.persistence.ProductDao;
+import com.govipos.cashier.infrastructure.persistence.HardcodedProductRepository;
 import com.govipos.common.schemes.SchemeDao;
 import com.govipos.common.schemes.SchemeService;
 import java.io.IOException;
@@ -30,13 +32,17 @@ public class CashierShellController {
     private final CashierSessionContext sessionContext = new CashierSessionContext();
     private final DatabaseManager dbManager = new DatabaseManager();
     private final SchemeService schemeService = new SchemeService(new SchemeDao(dbManager));
+    private final ProductRepository productRepository = new HardcodedProductRepository();
     private final CheckoutCalculationService checkoutCalculationService =
-            new CheckoutCalculationService(schemeService, new ProductDao(dbManager));
+            new CheckoutCalculationService(schemeService, productRepository);
+    private final CheckoutCartService checkoutCartService =
+            new CheckoutCartService(productRepository, checkoutCalculationService);
 
     @FXML
     private void initialize() {
         loadTxModeModule();
         loadSchemesModule();
+        loadCheckoutModule();
         loadBillSummaryModule();
     }
 
@@ -68,6 +74,20 @@ public class CashierShellController {
         }
     }
 
+    private void loadCheckoutModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/govipos/cashier/checkout/CheckoutView.fxml")
+            );
+            Node view = loader.load();
+            CheckoutController controller = loader.getController();
+            controller.init(sessionContext, checkoutCartService);
+            setCheckoutContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load CheckoutView.fxml", e);
+        }
+    }
+
     private void loadBillSummaryModule() {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -84,6 +104,10 @@ public class CashierShellController {
 
     public CheckoutCalculationService getCheckoutCalculationService() {
         return checkoutCalculationService;
+    }
+
+    public CheckoutCartService getCheckoutCartService() {
+        return checkoutCartService;
     }
 
     public CashierSessionContext getSessionContext() {

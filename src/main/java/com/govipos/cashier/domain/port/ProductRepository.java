@@ -17,6 +17,10 @@ public interface ProductRepository {
 
     Optional<Product> findByBarcodeOrBatchNo(String code);
 
+    List<Product> searchByNameOrCode(String query);
+
+    int getAvailableStock(String productId);
+
     List<Product> findAll();
 
     void saveProduct(Product product);

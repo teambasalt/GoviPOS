@@ -51,12 +51,10 @@ public class TxModeController {
 
     @FXML private HBox cashSaleCard;
     @FXML private Label cashTitleLabel;
-    @FXML private Label cashSubtitleLabel;
     @FXML private StackPane cashTickBadge;
 
     @FXML private HBox creditSaleCard;
     @FXML private Label creditTitleLabel;
-    @FXML private Label creditSubtitleLabel;
     @FXML private StackPane creditTickBadge;
 
     // Horizontal side-by-side Customer Profile + Credit Profile components (mounted in center column)
@@ -664,8 +662,6 @@ public class TxModeController {
         cashSaleCard.getStyleClass().add(isCash ? "tx-mode-card-active" : "tx-mode-card-inactive");
         cashTitleLabel.getStyleClass().removeAll("tx-mode-title-active", "tx-mode-title-inactive");
         cashTitleLabel.getStyleClass().add(isCash ? "tx-mode-title-active" : "tx-mode-title-inactive");
-        cashSubtitleLabel.getStyleClass().removeAll("tx-mode-subtitle-active", "tx-mode-subtitle-inactive");
-        cashSubtitleLabel.getStyleClass().add(isCash ? "tx-mode-subtitle-active" : "tx-mode-subtitle-inactive");
         cashTickBadge.setVisible(isCash);
         cashTickBadge.setManaged(isCash);
 
@@ -673,8 +669,6 @@ public class TxModeController {
         creditSaleCard.getStyleClass().add(isCash ? "tx-mode-card-inactive" : "tx-mode-card-active");
         creditTitleLabel.getStyleClass().removeAll("tx-mode-title-active", "tx-mode-title-inactive");
         creditTitleLabel.getStyleClass().add(isCash ? "tx-mode-title-inactive" : "tx-mode-title-active");
-        creditSubtitleLabel.getStyleClass().removeAll("tx-mode-subtitle-active", "tx-mode-subtitle-inactive");
-        creditSubtitleLabel.getStyleClass().add(isCash ? "tx-mode-subtitle-inactive" : "tx-mode-subtitle-active");
         creditTickBadge.setVisible(!isCash);
         creditTickBadge.setManaged(!isCash);
     }
