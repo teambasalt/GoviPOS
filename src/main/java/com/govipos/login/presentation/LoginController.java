@@ -2,6 +2,8 @@ package com.govipos.login.presentation;
 
 import com.govipos.common.api.ApiException;
 import com.govipos.common.api.HealthCheckResponse;
+import com.govipos.common.auth.AuthSessionService;
+import com.govipos.common.auth.AuthenticatedSession;
 import com.govipos.login.application.port.BackendHealthChecker;
 import com.govipos.login.application.port.CredentialVerifier;
 import com.govipos.login.application.port.LoginAuthenticator;
@@ -10,11 +12,13 @@ import com.govipos.login.application.port.RoleLoader;
 import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.LoginRequest;
 import com.govipos.login.domain.model.RoleOption;
+import com.govipos.login.infrastructure.RememberedProfileStore;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletionException;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -84,7 +88,11 @@ public class LoginController {
     private BackendHealthChecker healthChecker;
     private RoleLoader roleLoader;
     private CredentialVerifier credentialVerifier;
+    private AuthSessionService authSessionService;
+    private RememberedProfileStore rememberedProfileStore;
+    private Consumer<AuthenticatedSession> onAuthenticated;
     private boolean verificationInProgress = false;
+    private String pendingRememberedRoleCode = "";
 
     private RoleOption selectedRole;
     private RoleLoadState roleLoadState = RoleLoadState.NOT_STARTED;
@@ -130,6 +138,47 @@ public class LoginController {
                 credentialVerifier,
                 "credentialVerifier must not be null"
         );
+    }
+
+    /**
+     * Injects the shared {@link AuthSessionService} for live {@code POST /auth/login}
+     * authentication and server-backed session creation across all four staff roles.
+     */
+    public void setAuthSessionService(AuthSessionService authSessionService) {
+        this.authSessionService = Objects.requireNonNull(
+                authSessionService,
+                "authSessionService must not be null"
+        );
+    }
+
+    /**
+     * Injects the callback invoked after successful session authentication (e.g., {@code DashboardRouter}).
+     */
+    public void setOnAuthenticated(Consumer<AuthenticatedSession> onAuthenticated) {
+        this.onAuthenticated = Objects.requireNonNull(
+                onAuthenticated,
+                "onAuthenticated must not be null"
+        );
+    }
+
+    /**
+     * Injects the non-sensitive local profile store for "Remember this profile" (never stores passwords).
+     */
+    public void setRememberedProfileStore(RememberedProfileStore rememberedProfileStore) {
+        this.rememberedProfileStore = Objects.requireNonNull(
+                rememberedProfileStore,
+                "rememberedProfileStore must not be null"
+        );
+        applyRememberedProfileIfPresent();
+    }
+
+    /**
+     * Displays an external status message on the login banner (e.g., after Sign Out or session expiry).
+     */
+    public void showStatusBanner(String message, boolean isError) {
+        if (message != null && !message.isBlank()) {
+            showFeedback(message.trim(), isError);
+        }
     }
 
     /**
@@ -221,6 +270,7 @@ public class LoginController {
         roleComboBox.setItems(FXCollections.observableArrayList(roles));
         roleComboBox.setPromptText(PROMPT_SELECT_ROLE);
         roleComboBox.setDisable(false);
+        selectPendingRememberedRoleIfLoaded();
     }
 
     private static String resolveBackendErrorMessage(Throwable error) {
@@ -371,6 +421,16 @@ public class LoginController {
             return;
         }
 
+        if (authSessionService != null) {
+            verificationInProgress = true;
+            signInButton.setDisable(true);
+            authSessionService.authenticateAndStartSessionAsync(request)
+                    .whenComplete((session, error) -> Platform.runLater(
+                            () -> handleSessionLoginResult(session, error, request)
+                    ));
+            return;
+        }
+
         if (credentialVerifier != null) {
             String selectedRoleCode = request.selectedRoleCode().orElse("");
             verificationInProgress = true;
@@ -442,6 +502,119 @@ public class LoginController {
 
         // Display the temporary role-based login success message without navigating or creating a session yet.
         showFeedback(response.loginSuccessMessage(), false);
+    }
+
+    private void handleSessionLoginResult(
+            AuthenticatedSession session,
+            Throwable error,
+            LoginRequest request
+    ) {
+        verificationInProgress = false;
+        signInButton.setDisable(false);
+
+        if (error != null) {
+            Throwable cause = unwrapCompletionException(error);
+            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 401) {
+                showFeedback("Invalid Staff ID or password", true);
+                (passwordVisible ? visiblePasswordField : passwordField).requestFocus();
+                return;
+            }
+            if (cause instanceof ApiException apiEx && apiEx.getStatusCode() == 403) {
+                String rejectionMessage = (apiEx.getMessage() != null && !apiEx.getMessage().isBlank())
+                        ? apiEx.getMessage()
+                        : "Your staff account is not permitted to sign in. Please contact an administrator.";
+                showFeedback(rejectionMessage, true);
+                return;
+            }
+            if (cause instanceof SecurityException || cause instanceof IllegalArgumentException) {
+                String msg = cause.getMessage();
+                showFeedback(
+                        (msg != null && !msg.isBlank()) ? msg : "Unable to authorize this staff session.",
+                        true
+                );
+                return;
+            }
+            showFeedback(resolveBackendErrorMessage(error), true);
+            return;
+        }
+
+        if (session == null || !session.hasAccessToken()) {
+            showFeedback("Invalid Staff ID or password", true);
+            return;
+        }
+
+        // Persist or clear non-sensitive remembered profile (Staff ID + role code only; never password).
+        if (rememberedProfileStore != null) {
+            if (request.rememberProfile()) {
+                rememberedProfileStore.save(session.staffId(), session.roleCode());
+            } else {
+                rememberedProfileStore.clear();
+            }
+        }
+
+        // Clear password from input controls immediately after authentication.
+        passwordField.clear();
+        visiblePasswordField.clear();
+
+        String successMessage = !session.message().isBlank()
+                ? session.message()
+                : "Login successful. Redirecting to " + session.roleName() + " Dashboard.";
+        showFeedback(successMessage, false);
+
+        if (onAuthenticated != null) {
+            try {
+                onAuthenticated.accept(session);
+            } catch (RuntimeException routingError) {
+                String msg = routingError.getMessage();
+                showFeedback(
+                        (msg != null && !msg.isBlank())
+                                ? msg
+                                : "Unable to open the assigned dashboard.",
+                        true
+                );
+            }
+        }
+    }
+
+    private void applyRememberedProfileIfPresent() {
+        if (rememberedProfileStore == null) {
+            return;
+        }
+        rememberedProfileStore.load().ifPresent(profile -> {
+            if (staffIdField != null && !profile.staffId().isBlank()) {
+                staffIdField.setText(profile.staffId());
+            }
+            if (rememberProfileCheckBox != null) {
+                rememberProfileCheckBox.setSelected(true);
+            }
+            pendingRememberedRoleCode = profile.roleCode();
+            selectPendingRememberedRoleIfLoaded();
+        });
+    }
+
+    private void selectPendingRememberedRoleIfLoaded() {
+        if (pendingRememberedRoleCode == null
+                || pendingRememberedRoleCode.isBlank()
+                || roleComboBox == null
+                || roleComboBox.getItems() == null
+                || roleComboBox.getItems().isEmpty()) {
+            return;
+        }
+        for (RoleOption option : roleComboBox.getItems()) {
+            if (option.code().equalsIgnoreCase(pendingRememberedRoleCode)) {
+                roleComboBox.setValue(option);
+                pendingRememberedRoleCode = "";
+                return;
+            }
+        }
+    }
+
+    private static Throwable unwrapCompletionException(Throwable error) {
+        Throwable current = error;
+        while (current instanceof CompletionException && current.getCause() != null) {
+            current = current.getCause();
+        }
+        return current;
     }
 
     private void focusFirstInvalidField(LoginRequest request) {
