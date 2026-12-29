@@ -5,6 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from app.models.auth import UserStatus
+from app.models.branch import BranchStatus
 
 
 class HealthResponse(BaseModel):
@@ -106,6 +107,48 @@ class CredentialVerifyResponse(BaseModel):
     account_status: UserStatus
     role_code: str
     role_name: str
+    message: str
+
+
+class SessionBranchResponse(BaseModel):
+    """Assigned store branch summary returned inside authenticated session responses."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    branch_code: str
+    branch_name: str
+    province: str
+    status: BranchStatus
+
+
+class AuthenticatedSessionResponse(BaseModel):
+    """Verified staff profile, role, branch, RBAC permissions, and dashboard target for an active session."""
+
+    staff_id: str
+    full_name: str
+    email: str | None = None
+    account_status: UserStatus
+    role_code: str
+    role_name: str
+    branch: SessionBranchResponse | None = None
+    permissions: list[str]
+    dashboard_target: str
+    expires_at: datetime
+
+
+class LoginSessionResponse(AuthenticatedSessionResponse):
+    """Response body returned by POST /auth/login after creating a server-side session."""
+
+    access_token: str
+    token_type: str = "bearer"
+    message: str
+
+
+class LogoutResponse(BaseModel):
+    """Response body returned by POST /auth/logout after revoking the current session."""
+
+    logged_out: bool
     message: str
 
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
