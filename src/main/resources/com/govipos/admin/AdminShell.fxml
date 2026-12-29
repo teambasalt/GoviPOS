@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  GoviPOS Admin Dashboard Shell
+  Reuses shared GoviPOS design classes from /Styles/theme.css and /Styles/inventory.css
+  (.root-pane, .header-bar, .logo-box, .brand-title, .brand-subtitle, .header-divider,
+   .change-role-btn, .role-dropdown-menu, .officer-name, .officer-role, .avatar-circle,
+   .section-heading, .stat-ribbon, .stat-card, .action-card, .supplier-back-btn)
+  with Admin-specific collapsible sidebar rules in /Styles/admin.css.
+-->
+<BorderPane fx:id="adminRootShell"
+            prefWidth="1366.0" prefHeight="768.0"
+            styleClass="root-pane"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.govipos.admin.presentation.AdminShellController">
+
+    <!-- ==================== TOP HEADER BAR (Matches InventoryHeaderView.fxml 80px) ==================== -->
+    <top>
+        <HBox fx:id="headerBar"
+              alignment="CENTER"
+              minHeight="80.0" prefHeight="80.0" maxHeight="80.0"
+              maxWidth="Infinity"
+              styleClass="header-bar">
+
+            <!-- Left Section: Hamburger Button + Exact GoviPOS Brand Mark + Divider + Scope Pill -->
+            <HBox alignment="CENTER_LEFT" spacing="18.0">
+                <Button fx:id="sidebarToggleBtn"
+                        mnemonicParsing="false"
+                        minWidth="36.0" prefWidth="36.0" maxWidth="36.0"
+                        minHeight="36.0" prefHeight="36.0" maxHeight="36.0"
+                        onAction="#onToggleSidebar"
+                        styleClass="admin-hamburger-btn">
+                    <graphic>
+                        <SVGPath content="M3 6h18 M3 12h18 M3 18h18"
+                                 styleClass="admin-hamburger-icon"/>
+                    </graphic>
+                </Button>
+
+                <!-- Exact GoviPOS Brand Mark & Title from InventoryHeaderView.fxml -->
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <StackPane minWidth="40.0" prefWidth="40.0" maxWidth="40.0"
+                               minHeight="40.0" prefHeight="40.0" maxHeight="40.0"
+                               styleClass="logo-box">
+                        <Group scaleY="-1.0">
+                            <SVGPath fill="#000000"
+                                     content="M8.65583 6.22222H15.3642L16.3364 10.1111H7.68361L8.65583 6.22222ZM8.65583 4.27778C8.20213 4.27778 7.80514 4.41551 7.46486 4.69097C7.12458 4.96644 6.89773 5.32292 6.78431 5.76042L5.69056 10.1111H18.3294L17.2357 5.76042C17.1223 5.32292 16.8954 4.96644 16.5551 4.69097C16.2149 4.41551 15.8179 4.27778 15.3642 4.27778H8.65583ZM5.20444 12.0556H18.8156V14H5.20444V12.0556ZM12.01 17.8889C12.01 19.5093 12.5771 20.8866 13.7114 22.0208C14.8456 23.1551 16.223 23.7222 17.8433 23.7222C17.8433 22.2639 17.3815 21 16.4579 19.9306C15.5343 18.8611 14.3757 18.213 12.9822 17.9861V15.9444H20.76V12.0556C20.76 11.5208 20.5696 11.0631 20.1888 10.6823C19.808 10.3015 19.3503 10.1111 18.8156 10.1111H5.20444C4.66972 10.1111 4.21197 10.3015 3.83118 10.6823C3.45039 11.0631 3.26 11.5208 3.26 12.0556V15.9444H11.0378V17.9861C9.64426 18.213 8.48569 18.8611 7.56208 19.9306C6.63847 21 6.17667 22.2639 6.17667 23.7222C7.79704 23.7222 9.17435 23.1551 10.3086 22.0208C11.4429 20.8866 12.01 19.5093 12.01 17.8889Z"/>
+                        </Group>
+                    </StackPane>
+
+                    <VBox alignment="CENTER_LEFT" spacing="0.0">
+                        <Label text="GoviPOS" styleClass="brand-title"/>
+                        <Label text="AGROHUB SUITE" styleClass="brand-subtitle"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Right Section: Compact Online Indicator + Exact Change role Button + Profile Dropdown -->
+            <HBox alignment="CENTER_RIGHT" spacing="14.0">
+
+                <!-- Compact Online / Offline Pill (maxHeight="-Infinity" + 28px height prevents vertical stretching) -->
+                <HBox fx:id="onlineBadge"
+                      alignment="CENTER"
+                      spacing="6.0"
+                      minHeight="28.0" prefHeight="28.0" maxHeight="28.0"
+                      styleClass="admin-status-pill, admin-status-online">
+                    <Circle fx:id="onlineStatusDot" radius="3.5" styleClass="admin-status-dot-online"/>
+                    <Label fx:id="onlineStatusLabel" text="Online" styleClass="admin-status-text-online"/>
+                </HBox>
+
+                <!-- Exact Change role Button matching InventoryHeaderView.fxml (113x30, 8px radius) -->
+                <Button fx:id="changeRoleBtn"
+                        text="Change role"
+                        mnemonicParsing="false"
+                        minWidth="113.0" prefWidth="113.0" maxWidth="113.0"
+                        minHeight="30.0" prefHeight="30.0" maxHeight="30.0"
+                        onAction="#onOpenChangeRoleMenu"
+                        styleClass="change-role-btn"/>
+
+                <!-- Vertical Divider -->
+                <Region minWidth="1.0" prefWidth="1.0" maxWidth="1.0"
+                        minHeight="28.0" prefHeight="28.0" maxHeight="28.0"
+                        styleClass="header-divider"/>
+
+                <!-- Admin Profile Dropdown matching InventoryHeaderView.fxml officer identity + 32x32 avatar-circle -->
+                <Button fx:id="profileMenuBtn"
+                        mnemonicParsing="false"
+                        maxHeight="-Infinity"
+                        onAction="#onOpenProfileMenu"
+                        styleClass="admin-profile-trigger">
+                    <graphic>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <VBox alignment="CENTER_RIGHT" spacing="0.0">
+                                <Label fx:id="profileNameLabel" text="System Admin" styleClass="officer-name"/>
+                                <Label fx:id="profileRoleLabel" text="Administrator" styleClass="officer-role"/>
+                            </VBox>
+
+                            <StackPane minWidth="32.0" prefWidth="32.0" maxWidth="32.0"
+                                       minHeight="32.0" prefHeight="32.0" maxHeight="32.0"
+                                       styleClass="avatar-circle">
+                                <Group>
+                                    <SVGPath fill="#FFFFFF"
+                                             content="M9 11C9 11 8.79375 11 8.38125 11C7.96875 11 7.46875 11.2938 6.88125 11.8813C6.29375 12.4688 6 13.175 6 14C6 14.825 6.29375 15.5312 6.88125 16.1188C7.46875 16.7063 8.175 17 9 17C9.825 17 10.5313 16.7063 11.1188 16.1188C11.7062 15.5312 12 14.825 12 14C12 13.175 11.7062 12.4688 11.1188 11.8813C10.5313 11.2938 9.825 11 9 11ZM3 5V7.1C3 7.525 3.10937 7.91563 3.32812 8.27188C3.54687 8.62813 3.8375 8.9 4.2 9.0875C4.975 9.475 5.7625 9.76562 6.5625 9.95938C7.3625 10.1531 8.175 10.25 9 10.25C9.825 10.25 10.6375 10.1531 11.4375 9.95938C12.2375 9.76562 13.025 9.475 13.8 9.0875C14.1625 8.9 14.4531 8.62813 14.6719 8.27188C14.8906 7.91563 15 7.525 15 7.1V5H3ZM4.5 6.5H13.5V7.1C13.5 7.2375 13.4656 7.3625 13.3969 7.475C13.3281 7.5875 13.2375 7.675 13.125 7.7375C12.45 8.075 11.7687 8.32813 11.0812 8.49688C10.3937 8.66563 9.7 8.75 9 8.75C8.3 8.75 7.60625 8.66563 6.91875 8.49688C6.23125 8.32813 5.55 8.075 4.875 7.7375C4.7625 7.675 4.67187 7.5875 4.60312 7.475C4.53437 7.3625 4.5 7.2375 4.5 7.1V6.5ZM9 12.5C9 12.5 9.10312 12.5 9.30938 12.5C9.51563 12.5 9.76563 12.6469 10.0594 12.9406C10.3531 13.2344 10.5 13.5875 10.5 14C10.5 14.4125 10.3531 14.7656 10.0594 15.0594C9.76563 15.3531 9.4125 15.5 9 15.5C8.5875 15.5 8.23437 15.3531 7.94062 15.0594C7.64688 14.7656 7.5 14.4125 7.5 14C7.5 13.5875 7.64688 13.2344 7.94062 12.9406C8.23437 12.6469 8.5875 12.5 9 12.5Z"/>
+                                </Group>
+                            </StackPane>
+
+                            <SVGPath content="M6 9l6 6 6-6"
+                                     styleClass="admin-profile-chevron"/>
+                        </HBox>
+                    </graphic>
+                </Button>
+            </HBox>
+        </HBox>
+    </top>
+
+    <!-- ==================== COLLAPSIBLE LEFT SIDEBAR (HIDDEN BY DEFAULT) ==================== -->
+    <left>
+        <ScrollPane fx:id="sidebarWrapper"
+                    visible="false"
+                    managed="false"
+                    fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    minWidth="248.0" prefWidth="248.0" maxWidth="248.0"
+                    styleClass="admin-sidebar-scroll">
+            <content>
+                <VBox fx:id="sidebarMenuBox"
+                      spacing="6.0"
+                      styleClass="admin-sidebar">
+                    <padding>
+                        <Insets top="18.0" right="14.0" bottom="24.0" left="14.0"/>
+                    </padding>
+
+                    <!-- 1. Dashboard -->
+                    <Button fx:id="navDashboardBtn"
+                            mnemonicParsing="false"
+                            maxWidth="Infinity"
+                            onAction="#onSelectDashboard"
+                            styleClass="admin-nav-btn, admin-nav-btn-active">
+                        <graphic>
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <SVGPath content="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"
+                                         styleClass="admin-nav-icon-filled"/>
+                                <Label text="Dashboard" styleClass="admin-nav-label"/>
+                            </HBox>
+                        </graphic>
+                    </Button>
+
+                    <Region prefHeight="4.0"/>
+
+                    <!-- 2. POS Terminals -->
+                    <VBox spacing="4.0">
+                        <Button fx:id="navPosTerminalsGroupBtn"
+                                mnemonicParsing="false"
+                                maxWidth="Infinity"
+                                onAction="#onTogglePosTerminalsGroup"
+                                styleClass="admin-nav-group-btn">
+                            <graphic>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0" maxWidth="Infinity">
+                                    <SVGPath content="M3 4h18v12H3z M8 20h8 M12 16v4"
+                                             styleClass="admin-nav-icon"/>
+                                    <Label text="POS Terminals" styleClass="admin-nav-label" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <SVGPath fx:id="posTerminalsChevron"
+                                             content="M6 9l6 6 6-6"
+                                             styleClass="admin-nav-chevron"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <VBox fx:id="posTerminalsSubMenu"
+                              visible="false" managed="false"
+                              spacing="3.0"
+                              styleClass="admin-submenu-box">
+                            <Button fx:id="navPosDirectoryBtn"
+                                    text="Terminal Directory"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectPosDirectory"
+                                    styleClass="admin-subnav-btn"/>
+                            <Button fx:id="navPosStatusBtn"
+                                    text="Live Terminal Status"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectPosStatus"
+                                    styleClass="admin-subnav-btn"/>
+                        </VBox>
+                    </VBox>
+
+                    <Region minHeight="1.0" prefHeight="1.0" maxHeight="1.0" styleClass="admin-sidebar-divider"/>
+
+                    <!-- 3. User Accounts (Register Staff + Assign Role) -->
+                    <VBox spacing="4.0">
+                        <Button fx:id="navUserAccountsGroupBtn"
+                                mnemonicParsing="false"
+                                maxWidth="Infinity"
+                                onAction="#onToggleUserAccountsGroup"
+                                styleClass="admin-nav-group-btn">
+                            <graphic>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0" maxWidth="Infinity">
+                                    <SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"
+                                             styleClass="admin-nav-icon"/>
+                                    <Label text="User Accounts" styleClass="admin-nav-label" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <SVGPath fx:id="userAccountsChevron"
+                                             content="M6 9l6 6 6-6"
+                                             styleClass="admin-nav-chevron"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <VBox fx:id="userAccountsSubMenu"
+                              visible="false" managed="false"
+                              spacing="3.0"
+                              styleClass="admin-submenu-box">
+                            <Button fx:id="navRegisterStaffBtn"
+                                    text="Register Staff"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectRegisterStaff"
+                                    styleClass="admin-subnav-btn"/>
+                            <Button fx:id="navAssignRoleBtn"
+                                    text="Assign Role"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectAssignRole"
+                                    styleClass="admin-subnav-btn"/>
+                        </VBox>
+                    </VBox>
+
+                    <Region minHeight="1.0" prefHeight="1.0" maxHeight="1.0" styleClass="admin-sidebar-divider"/>
+
+                    <!-- 4. Performance Analysis -->
+                    <VBox spacing="4.0">
+                        <Button fx:id="navPerformanceGroupBtn"
+                                mnemonicParsing="false"
+                                maxWidth="Infinity"
+                                onAction="#onTogglePerformanceGroup"
+                                styleClass="admin-nav-group-btn">
+                            <graphic>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0" maxWidth="Infinity">
+                                    <SVGPath content="M18 20V10 M12 20V4 M6 20v-6"
+                                             styleClass="admin-nav-icon"/>
+                                    <Label text="Performance Analysis" styleClass="admin-nav-label" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <SVGPath fx:id="performanceChevron"
+                                             content="M6 9l6 6 6-6"
+                                             styleClass="admin-nav-chevron"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <VBox fx:id="performanceSubMenu"
+                              visible="false" managed="false"
+                              spacing="3.0"
+                              styleClass="admin-submenu-box">
+                            <Button fx:id="navPerformanceRevenueBtn"
+                                    text="Business Performance"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectPerformanceRevenue"
+                                    styleClass="admin-subnav-btn"/>
+                            <Button fx:id="navPerformanceProvinceBtn"
+                                    text="Province-wise Sales"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectPerformanceProvince"
+                                    styleClass="admin-subnav-btn"/>
+                        </VBox>
+                    </VBox>
+
+                    <Region minHeight="1.0" prefHeight="1.0" maxHeight="1.0" styleClass="admin-sidebar-divider"/>
+
+                    <!-- 5. Reports -->
+                    <VBox spacing="4.0">
+                        <Button fx:id="navReportsGroupBtn"
+                                mnemonicParsing="false"
+                                maxWidth="Infinity"
+                                onAction="#onToggleReportsGroup"
+                                styleClass="admin-nav-group-btn">
+                            <graphic>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0" maxWidth="Infinity">
+                                    <SVGPath content="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h6"
+                                             styleClass="admin-nav-icon"/>
+                                    <Label text="Reports" styleClass="admin-nav-label" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <SVGPath fx:id="reportsChevron"
+                                             content="M6 9l6 6 6-6"
+                                             styleClass="admin-nav-chevron"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <VBox fx:id="reportsSubMenu"
+                              visible="false" managed="false"
+                              spacing="3.0"
+                              styleClass="admin-submenu-box">
+                            <Button fx:id="navEnterpriseReportsBtn"
+                                    text="Enterprise Reports"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectReports"
+                                    styleClass="admin-subnav-btn"/>
+                        </VBox>
+                    </VBox>
+
+                    <Region minHeight="1.0" prefHeight="1.0" maxHeight="1.0" styleClass="admin-sidebar-divider"/>
+
+                    <!-- 6. System Monitoring -->
+                    <VBox spacing="4.0">
+                        <Button fx:id="navMonitoringGroupBtn"
+                                mnemonicParsing="false"
+                                maxWidth="Infinity"
+                                onAction="#onToggleMonitoringGroup"
+                                styleClass="admin-nav-group-btn">
+                            <graphic>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0" maxWidth="Infinity">
+                                    <SVGPath content="M22 12h-4l-3 9L9 3l-3 9H2"
+                                             styleClass="admin-nav-icon"/>
+                                    <Label text="System Monitoring" styleClass="admin-nav-label" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <SVGPath fx:id="monitoringChevron"
+                                             content="M6 9l6 6 6-6"
+                                             styleClass="admin-nav-chevron"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <VBox fx:id="monitoringSubMenu"
+                              visible="false" managed="false"
+                              spacing="3.0"
+                              styleClass="admin-submenu-box">
+                            <Button fx:id="navSystemHealthBtn"
+                                    text="Service &amp; Session Health"
+                                    mnemonicParsing="false"
+                                    maxWidth="Infinity"
+                                    onAction="#onSelectMonitoring"
+                                    styleClass="admin-subnav-btn"/>
+                        </VBox>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </left>
+
+    <!-- ==================== RESPONSIVE MAIN CONTENT WORKSPACE ==================== -->
+    <center>
+        <ScrollPane fx:id="workspaceScrollPane"
+                    fitToWidth="true"
+                    fitToHeight="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED">
+            <content>
+                <StackPane fx:id="workspaceContentHost" alignment="TOP_LEFT" styleClass="admin-workspace-host">
+
+                    <!-- Default Dashboard Workspace (Matches InventoryDashboardView.fxml card & button palette) -->
+                    <VBox fx:id="dashboardOverviewPane" spacing="24.0" maxWidth="Infinity">
+                        <padding>
+                            <Insets top="32.0" right="48.0" bottom="32.0" left="48.0"/>
+                        </padding>
+
+                        <!-- Page Title Row -->
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                            <Label text="Admin Dashboard" minHeight="40.0" styleClass="section-heading"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="previewNoticeLabel"
+                                   visible="false"
+                                   managed="false"
+                                   styleClass="supplier-status-toast, supplier-status-ok"/>
+                        </HBox>
+
+                        <!-- Top 3 Summary Card Slots (Reuses .action-card / .stat-ribbon palette from inventory.css) -->
+                        <GridPane fx:id="topSummaryCardsGrid" hgap="24.0" vgap="24.0">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="33.34" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints minHeight="176.0" vgrow="NEVER"/>
+                            </rowConstraints>
+
+                            <!-- Card Slot 1: Branch Overview -->
+                            <VBox fx:id="branchesCardSlot"
+                                  spacing="12.0"
+                                  GridPane.columnIndex="0"
+                                  styleClass="action-card, admin-card-padding">
+                                <Label text="Total Branches" styleClass="action-card-title"/>
+                                <Label text="Reserved slot for future branch summary metrics."
+                                       wrapText="true"
+                                       styleClass="admin-card-subtext"/>
+                                <Region VBox.vgrow="ALWAYS"/>
+                                <Label text="Pending Branch Module" styleClass="admin-card-pill"/>
+                            </VBox>
+
+                            <!-- Card Slot 2: Assign Role & User Accounts -->
+                            <VBox fx:id="assignRoleCardSlot"
+                                  spacing="12.0"
+                                  GridPane.columnIndex="1"
+                                  styleClass="action-card, admin-card-padding">
+                                <Label text="Assign Role" styleClass="action-card-title"/>
+                                <Label text="Manage staff registration, roles, and branch access."
+                                       wrapText="true"
+                                       styleClass="admin-card-subtext"/>
+                                <Region VBox.vgrow="ALWAYS"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Button text="Open Assign Role"
+                                            contentDisplay="RIGHT"
+                                            graphicTextGap="6.0"
+                                            onAction="#onSelectAssignRole"
+                                            styleClass="action-btn, action-btn-grn">
+                                        <graphic>
+                                            <StackPane minWidth="16.0" prefWidth="16.0" maxWidth="16.0"
+                                                       minHeight="16.0" prefHeight="16.0" maxHeight="16.0"
+                                                       mouseTransparent="true">
+                                                <Group>
+                                                    <SVGPath fill="#FFFFFF"
+                                                             content="M10.7833 9.33333H2.66667V10.6667H10.7833L7.05 14.4L8 15.3333L13.3333 10L8 4.66667L7.05 5.6L10.7833 9.33333Z"/>
+                                                </Group>
+                                            </StackPane>
+                                        </graphic>
+                                    </Button>
+                                </HBox>
+                            </VBox>
+
+                            <!-- Card Slot 3: System Alerts -->
+                            <VBox fx:id="alertsCardSlot"
+                                  spacing="12.0"
+                                  GridPane.columnIndex="2"
+                                  styleClass="stat-ribbon, admin-card-padding">
+                                <Label text="Alerts" styleClass="action-card-title"/>
+                                <Label text="Reserved slot for future system, stock shortage, and expiry alerts."
+                                       wrapText="true"
+                                       styleClass="admin-card-subtext"/>
+                                <Region VBox.vgrow="ALWAYS"/>
+                                <Label text="Pending Alerts Module" styleClass="admin-card-pill"/>
+                            </VBox>
+                        </GridPane>
+
+                        <!-- Bottom 2 Analytics Canvas Slots (Reuses .supplier-form-card surface palette from inventory.css) -->
+                        <GridPane fx:id="bottomAnalyticsGrid" hgap="24.0" vgap="24.0" VBox.vgrow="ALWAYS">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="58.0" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="42.0" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints minHeight="290.0" vgrow="ALWAYS"/>
+                            </rowConstraints>
+
+                            <!-- Left Analytics Slot -->
+                            <VBox fx:id="performanceChartSlot"
+                                  spacing="14.0"
+                                  GridPane.columnIndex="0"
+                                  styleClass="supplier-form-card, admin-card-padding">
+                                <Label text="Business Performance Analysis" styleClass="grn-card-heading"/>
+                                <StackPane VBox.vgrow="ALWAYS" styleClass="admin-empty-canvas-slot">
+                                    <Label text="Analytics container reserved for future Business Performance chart"
+                                           wrapText="true"
+                                           styleClass="grn-card-subtext"/>
+                                </StackPane>
+                            </VBox>
+
+                            <!-- Right Analytics Slot -->
+                            <VBox fx:id="provinceSalesChartSlot"
+                                  spacing="14.0"
+                                  GridPane.columnIndex="1"
+                                  styleClass="supplier-form-card, admin-card-padding">
+                                <Label text="Province-wise Sales" styleClass="grn-card-heading"/>
+                                <StackPane VBox.vgrow="ALWAYS" styleClass="admin-empty-canvas-slot">
+                                    <Label text="Analytics container reserved for future Province-wise Sales chart"
+                                           wrapText="true"
+                                           styleClass="grn-card-subtext"/>
+                                </StackPane>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- Reusable Section Placeholder Pane (Uses shared .supplier-subheader-bar & .supplier-back-btn) -->
+                    <VBox fx:id="sectionPlaceholderPane"
+                          visible="false"
+                          managed="false"
+                          spacing="0.0"
+                          maxWidth="Infinity">
+
+                        <HBox alignment="CENTER_LEFT"
+                              minHeight="64.0" prefHeight="64.0" maxHeight="64.0"
+                              styleClass="supplier-subheader-bar">
+                            <Button fx:id="backToDashboardBtn"
+                                    text="←  Back to Admin Dashboard"
+                                    mnemonicParsing="false"
+                                    onAction="#onSelectDashboard"
+                                    styleClass="supplier-back-btn"/>
+                        </HBox>
+
+                        <VBox spacing="14.0" maxWidth="880.0">
+                            <padding>
+                                <Insets top="32.0" right="48.0" bottom="32.0" left="48.0"/>
+                            </padding>
+
+                            <VBox spacing="10.0" styleClass="supplier-form-card, admin-card-padding">
+                                <Label fx:id="sectionTitleLabel"
+                                       text="Section Title"
+                                       styleClass="grn-card-heading"/>
+                                <Label fx:id="sectionDescriptionLabel"
+                                       text="Section description"
+                                       wrapText="true"
+                                       styleClass="grn-card-subtext"/>
+                            </VBox>
+                        </VBox>
+                    </VBox>
+
+                </StackPane>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

@@ -12,6 +12,9 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import javafx.application.Platform;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -168,8 +171,19 @@ class PermissionGuardTest {
 
         assertFalse(guard.hasPermission(PermissionCode.POS_CHECKOUT_EXECUTE));
         assertTrue(manager.currentSession().isEmpty());
+        drainFxQueueIfRunning();
         assertEquals(1, reasons.size());
         assertTrue(reasons.get(0).toLowerCase().contains("expired"));
+    }
+
+    private static void drainFxQueueIfRunning() {
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
+            Platform.runLater(latch::countDown);
+            latch.await(2, TimeUnit.SECONDS);
+        } catch (IllegalStateException | InterruptedException ignored) {
+            // Toolkit not initialized when running standalone without JavaFX UI tests
+        }
     }
 
     @Test

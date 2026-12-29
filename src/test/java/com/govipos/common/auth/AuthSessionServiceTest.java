@@ -26,8 +26,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import javafx.application.Platform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -278,6 +281,7 @@ class AuthSessionServiceTest {
         );
         assertTrue(sessionManager.isOnlineConnected());
         assertFalse(sessionManager.isAuthenticated());
+        drainFxQueueIfRunning();
         assertEquals(1, invalidationReasons.size());
         assertTrue(invalidationReasons.get(0).contains("assigned role has changed"));
 
@@ -288,7 +292,18 @@ class AuthSessionServiceTest {
                 () -> client.getAsync("/session-expired", SimpleAck.class).join()
         );
         assertFalse(sessionManager.isAuthenticated());
+        drainFxQueueIfRunning();
         assertEquals(2, invalidationReasons.size());
+    }
+
+    private static void drainFxQueueIfRunning() {
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
+            Platform.runLater(latch::countDown);
+            latch.await(2, TimeUnit.SECONDS);
+        } catch (IllegalStateException | InterruptedException ignored) {
+            // Toolkit not initialized when running standalone without JavaFX UI tests
+        }
     }
 
     private static void sendJson(HttpExchange exchange, int statusCode, String json) throws IOException {
