@@ -6,6 +6,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.govipos.common.auth.AuthenticatedSession;
+import com.govipos.common.auth.LogoutResult;
+import com.govipos.common.auth.SessionManager;
 import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.RoleOption;
 import java.io.IOException;
@@ -17,7 +20,9 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -33,45 +38,74 @@ public class BackendApiClient {
     private final ApiClientConfig config;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final SessionManager sessionManager;
 
     public BackendApiClient() {
-        this(ApiClientConfig.loadDefault());
+        this(ApiClientConfig.loadDefault(), SessionManager.getInstance());
     }
 
     public BackendApiClient(ApiClientConfig config) {
+        this(config, SessionManager.getInstance());
+    }
+
+    public BackendApiClient(ApiClientConfig config, SessionManager sessionManager) {
         this(
                 Objects.requireNonNull(config, "config must not be null"),
                 HttpClient.newBuilder()
                         .version(HttpClient.Version.HTTP_1_1)
                         .connectTimeout(config.connectTimeout())
                         .build(),
-                createDefaultObjectMapper()
+                createDefaultObjectMapper(),
+                Objects.requireNonNull(sessionManager, "sessionManager must not be null")
         );
     }
 
     public BackendApiClient(ApiClientConfig config, HttpClient httpClient, ObjectMapper objectMapper) {
+        this(config, httpClient, objectMapper, SessionManager.getInstance());
+    }
+
+    public BackendApiClient(
+            ApiClientConfig config,
+            HttpClient httpClient,
+            ObjectMapper objectMapper,
+            SessionManager sessionManager
+    ) {
         this.config = Objects.requireNonNull(config, "config must not be null");
         this.httpClient = Objects.requireNonNull(httpClient, "httpClient must not be null");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        this.sessionManager = Objects.requireNonNull(sessionManager, "sessionManager must not be null");
     }
 
     public ApiClientConfig getConfig() {
         return config;
     }
 
+    public SessionManager getSessionManager() {
+        return sessionManager;
+    }
+
     /**
      * Checks whether the GoviPOS FastAPI server and PostgreSQL database are reachable.
      */
     public CompletableFuture<HealthCheckResponse> checkHealthAsync() {
-        return getAsync("/health", HealthCheckResponse.class);
+        HttpRequest request = baseRequestBuilder("/health", false)
+                .GET()
+                .build();
+        return executeAsync(request, false, body -> deserialize(body, HealthCheckResponse.class));
     }
 
     /**
      * Fetches the available staff roles asynchronously from {@code GET /auth/roles}.
      */
     public CompletableFuture<List<RoleOption>> fetchRolesAsync() {
-        return getAsync("/auth/roles", new TypeReference<List<RoleOption>>() {})
-                .thenApply(roles -> roles == null ? List.of() : List.copyOf(roles));
+        HttpRequest request = baseRequestBuilder("/auth/roles", false)
+                .GET()
+                .build();
+        return executeAsync(
+                request,
+                false,
+                body -> deserialize(body, new TypeReference<List<RoleOption>>() {})
+        ).thenApply(roles -> roles == null ? List.of() : List.copyOf(roles));
     }
 
     /**
@@ -83,11 +117,50 @@ public class BackendApiClient {
             String password,
             String roleCode
     ) {
-        return postAsync(
+        return sendJsonBodyAsync(
+                "POST",
                 "/auth/verify-credentials",
                 new CredentialVerifyPayload(staffId, password, roleCode),
-                CredentialVerificationResponse.class
+                CredentialVerificationResponse.class,
+                false
         );
+    }
+
+    /**
+     * Authenticates a staff member against {@code POST /auth/login} and returns a server-backed
+     * {@link AuthenticatedSession} containing the Bearer token, permissions, branch, and dashboard target.
+     */
+    public CompletableFuture<AuthenticatedSession> loginSessionAsync(
+            String staffId,
+            String password,
+            String roleCode
+    ) {
+        return sendJsonBodyAsync(
+                "POST",
+                "/auth/login",
+                new CredentialVerifyPayload(staffId, password, roleCode),
+                AuthenticatedSession.class,
+                false
+        );
+    }
+
+    /**
+     * Validates the current Bearer session and loads live profile, role, branch, and permissions
+     * from {@code GET /auth/me}.
+     */
+    public CompletableFuture<AuthenticatedSession> fetchCurrentSessionAsync() {
+        return getAsync("/auth/me", AuthenticatedSession.class);
+    }
+
+    /**
+     * Revokes the current Bearer session on the server via {@code POST /auth/logout}.
+     */
+    public CompletableFuture<LogoutResult> logoutSessionAsync() {
+        boolean hasBearer = sessionManager.activeAccessToken().isPresent();
+        HttpRequest request = baseRequestBuilder("/auth/logout", true)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        return executeAsync(request, hasBearer, body -> deserialize(body, LogoutResult.class));
     }
 
     /**
@@ -95,10 +168,11 @@ public class BackendApiClient {
      */
     public <T> CompletableFuture<T> getAsync(String endpointPath, Class<T> responseType) {
         Objects.requireNonNull(responseType, "responseType must not be null");
-        HttpRequest request = baseRequestBuilder(endpointPath)
+        boolean hasBearer = sessionManager.activeAccessToken().isPresent();
+        HttpRequest request = baseRequestBuilder(endpointPath, true)
                 .GET()
                 .build();
-        return executeAsync(request, body -> deserialize(body, responseType));
+        return executeAsync(request, hasBearer, body -> deserialize(body, responseType));
     }
 
     /**
@@ -106,16 +180,34 @@ public class BackendApiClient {
      */
     public <T> CompletableFuture<T> getAsync(String endpointPath, TypeReference<T> responseType) {
         Objects.requireNonNull(responseType, "responseType must not be null");
-        HttpRequest request = baseRequestBuilder(endpointPath)
+        boolean hasBearer = sessionManager.activeAccessToken().isPresent();
+        HttpRequest request = baseRequestBuilder(endpointPath, true)
                 .GET()
                 .build();
-        return executeAsync(request, body -> deserialize(body, responseType));
+        return executeAsync(request, hasBearer, body -> deserialize(body, responseType));
     }
 
     /**
      * Sends an asynchronous HTTP POST request with a JSON payload and deserializes the JSON response.
      */
     public <T> CompletableFuture<T> postAsync(String endpointPath, Object requestBody, Class<T> responseType) {
+        return sendJsonBodyAsync("POST", endpointPath, requestBody, responseType, true);
+    }
+
+    /**
+     * Sends an asynchronous HTTP PATCH request with a JSON payload and deserializes the JSON response.
+     */
+    public <T> CompletableFuture<T> patchAsync(String endpointPath, Object requestBody, Class<T> responseType) {
+        return sendJsonBodyAsync("PATCH", endpointPath, requestBody, responseType, true);
+    }
+
+    private <T> CompletableFuture<T> sendJsonBodyAsync(
+            String httpMethod,
+            String endpointPath,
+            Object requestBody,
+            Class<T> responseType,
+            boolean attachBearerToken
+    ) {
         Objects.requireNonNull(responseType, "responseType must not be null");
         String jsonPayload;
         try {
@@ -126,33 +218,69 @@ public class BackendApiClient {
             );
         }
 
-        HttpRequest request = baseRequestBuilder(endpointPath)
+        boolean hasBearer = attachBearerToken && sessionManager.activeAccessToken().isPresent();
+        HttpRequest request = baseRequestBuilder(endpointPath, attachBearerToken)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload, StandardCharsets.UTF_8))
+                .method(httpMethod, HttpRequest.BodyPublishers.ofString(jsonPayload, StandardCharsets.UTF_8))
                 .build();
-        return executeAsync(request, body -> deserialize(body, responseType));
+        return executeAsync(request, hasBearer, body -> deserialize(body, responseType));
     }
 
-    private HttpRequest.Builder baseRequestBuilder(String endpointPath) {
-        return HttpRequest.newBuilder()
+    private HttpRequest.Builder baseRequestBuilder(String endpointPath, boolean attachBearerToken) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(config.resolveUri(endpointPath))
                 .timeout(config.requestTimeout())
                 .header("Accept", "application/json");
+
+        if (attachBearerToken) {
+            Optional<String> activeToken = sessionManager.activeAccessToken();
+            activeToken.ifPresent(token -> builder.header("Authorization", "Bearer " + token));
+        }
+        return builder;
     }
 
-    private <T> CompletableFuture<T> executeAsync(HttpRequest request, ResponseParser<T> parser) {
+    private <T> CompletableFuture<T> executeAsync(
+            HttpRequest request,
+            boolean authenticatedRequest,
+            ResponseParser<T> parser
+    ) {
         return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
                 .handle((response, error) -> {
                     if (error != null) {
-                        throw translateTransportError(error);
+                        ApiException translated = translateTransportError(error);
+                        if (translated.getErrorType() == ApiException.ErrorType.CONNECTION_ERROR
+                                || translated.getErrorType() == ApiException.ErrorType.TIMEOUT) {
+                            sessionManager.markOnlineConnected(false);
+                        }
+                        throw translated;
                     }
+                    sessionManager.markOnlineConnected(true);
                     int status = response.statusCode();
                     String body = response.body() == null ? "" : response.body();
                     if (status >= 200 && status < 300) {
                         return parser.parse(body);
                     }
-                    throw ApiException.httpError(status, extractErrorMessage(status, body));
+                    String errorMessage = extractErrorMessage(status, body);
+                    if (authenticatedRequest && shouldInvalidateSession(status, errorMessage)) {
+                        sessionManager.invalidateSession(errorMessage);
+                    }
+                    throw ApiException.httpError(status, errorMessage);
                 });
+    }
+
+    private static boolean shouldInvalidateSession(int statusCode, String detailMessage) {
+        if (statusCode == 401) {
+            return true;
+        }
+        if (statusCode != 403 || detailMessage == null || detailMessage.isBlank()) {
+            return false;
+        }
+        String lower = detailMessage.toLowerCase(Locale.ROOT);
+        return lower.contains("staff account is ")
+                || lower.contains("assigned role has changed")
+                || lower.contains("assigned store branch")
+                || lower.contains("active store branch is assigned")
+                || lower.contains("permission to access its dashboard");
     }
 
     private ApiException translateTransportError(Throwable error) {

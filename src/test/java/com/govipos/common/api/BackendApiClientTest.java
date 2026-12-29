@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.govipos.common.auth.AuthenticatedSession;
+import com.govipos.common.auth.SessionManager;
 import com.govipos.login.domain.model.CredentialVerificationResponse;
 import com.govipos.login.domain.model.RoleOption;
 import com.sun.net.httpserver.HttpExchange;
@@ -376,6 +378,41 @@ class BackendApiClientTest {
                         : "Unable to verify credentials because the database is unavailable.",
                 apiEx.getMessage()
         );
+    }
+
+    @Test
+    void patchAsyncAttachesActiveBearerTokenAndDeserializesResponse() throws IOException {
+        String baseUrl = startServer("/admin/staff/EMP-00002/assignment", exchange -> {
+            assertEquals("PATCH", exchange.getRequestMethod());
+            assertEquals("Bearer tok-patch-123", exchange.getRequestHeaders().getFirst("Authorization"));
+            String requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(requestBody.contains("\"message\":\"update\""));
+            sendJson(exchange, 200, "{\"reply\":\"updated\"}");
+        });
+
+        SessionManager sessionManager = new SessionManager();
+        sessionManager.activateSession(new AuthenticatedSession(
+                "tok-patch-123",
+                "bearer",
+                "EMP-00001",
+                "Admin User",
+                "admin@govipos.lk",
+                "ACTIVE",
+                "ADMIN",
+                "Admin",
+                null,
+                java.util.Set.of("DASHBOARD_ADMIN_VIEW", "STAFF_ASSIGN_ROLE"),
+                "ADMIN_DASHBOARD",
+                "2099-12-31T23:59:59Z",
+                "Login successful."
+        ));
+
+        BackendApiClient client = new BackendApiClient(ApiClientConfig.of(baseUrl), sessionManager);
+        PongResponse response = client
+                .patchAsync("/admin/staff/EMP-00002/assignment", new PingRequest("update"), PongResponse.class)
+                .join();
+
+        assertEquals("updated", response.reply());
     }
 
     private String startServer(String path, ExchangeHandler handler) throws IOException {
