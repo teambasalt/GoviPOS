@@ -2,11 +2,13 @@ package com.govipos.cashier.presentation;
 
 import com.govipos.cashier.application.service.CheckoutCalculationService;
 import com.govipos.cashier.application.service.CheckoutCartService;
+import com.govipos.cashier.application.service.ConnectivityMonitorService;
 import com.govipos.cashier.application.service.TransactionModeService;
 import com.govipos.cashier.domain.port.ProductRepository;
 import com.govipos.cashier.infrastructure.persistence.CustomerCreditDao;
 import com.govipos.cashier.infrastructure.persistence.DatabaseManager;
 import com.govipos.cashier.infrastructure.persistence.HardcodedProductRepository;
+import com.govipos.cashier.infrastructure.sync.InternetConnectivityChecker;
 import com.govipos.common.schemes.SchemeDao;
 import com.govipos.common.schemes.SchemeService;
 import java.io.IOException;
@@ -40,10 +42,25 @@ public class CashierShellController {
 
     @FXML
     private void initialize() {
+        loadTopBarModule();
         loadTxModeModule();
         loadSchemesModule();
         loadCheckoutModule();
         loadBillSummaryModule();
+    }
+
+    private void loadTopBarModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/govipos/cashier/topbar/TopBarView.fxml"));
+            Node view = loader.load();
+            TopBarController controller = loader.getController();
+            ConnectivityMonitorService monitorService =
+                    new ConnectivityMonitorService(new InternetConnectivityChecker());
+            controller.init(sessionContext, monitorService);
+            setTopBarContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load TopBarView.fxml", e);
+        }
     }
 
     private void loadTxModeModule() {
