@@ -151,6 +151,30 @@ class LogoutResponse(BaseModel):
     logged_out: bool
     message: str
 
+
+class StaffRegisterRequest(BaseModel):
+    """Request body schema for registering a new staff account via POST /admin/staff."""
+
+    role_code: str
+    full_name: str
+    email: str
+    branch_id: int | None = None
+    password: str
+
+
+class StaffRegisterResponse(BaseModel):
+    """Response body schema returned after creating a staff account with an auto-generated Staff ID."""
+
+    staff_id: str
+    full_name: str
+    email: str
+    account_status: UserStatus
+    role_code: str
+    role_name: str
+    branch: SessionBranchResponse | None = None
+    created_at: datetime
+    message: str
+
 # Sri Lankan phone format after removing spaces: 0XXXXXXXXX (10 chars) or +94XXXXXXXXX (12 chars)
 _SL_PHONE_REGEX = re.compile(r"^(?:0\d{9}|\+94\d{9})$")
 _ALLOWED_UNITS = {"kg", "litre", "packet"}

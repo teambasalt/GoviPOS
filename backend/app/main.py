@@ -3,6 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.admin_routes import router as admin_router
 from app.auth_routes import router as auth_router
 from app.database import get_db
 from app.routes import (
@@ -26,6 +27,7 @@ app.include_router(categories_router)
 app.include_router(products_router)
 app.include_router(grns_router)
 app.include_router(auth_router)
+app.include_router(admin_router)
 
 
 # Health check endpoint for the backend server and PostgreSQL database
