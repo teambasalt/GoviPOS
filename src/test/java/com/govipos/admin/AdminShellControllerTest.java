@@ -108,17 +108,50 @@ class AdminShellControllerTest {
             assertEquals("Register Staff", registerStaffBtn.getText());
             assertEquals("Assign Role", assignRoleBtn.getText());
 
-            // Navigate to Register Staff placeholder
+            // Navigate to Register Staff view from sidebar -> Back/Cancel returns to Dashboard
             registerStaffBtn.fire();
             assertEquals(AdminSection.REGISTER_STAFF, loaded.controller().getActiveSection());
-            assertEquals("Register Staff", sectionTitle.getText());
+            assertNotNull(loaded.root().lookup("#staffRegistrationRoot"));
+            Button cancelRegBtn = (Button) loaded.root().lookup("#cancelBtn");
+            assertNotNull(cancelRegBtn);
+            cancelRegBtn.fire();
+            assertEquals(AdminSection.DASHBOARD, loaded.controller().getActiveSection());
 
-            // Navigate to Assign Role placeholder
+            // Navigate to Assign Role (Staff Role & Access Management) view
             assignRoleBtn.fire();
             assertEquals(AdminSection.ASSIGN_ROLE, loaded.controller().getActiveSection());
-            assertEquals("Assign Role", sectionTitle.getText());
+            assertNotNull(loaded.root().lookup("#staffRoleRoot"));
+            assertEquals(3, loaded.controller().getStaffRoleManagementController().getDisplayedStaffCount());
 
-            // Return to Dashboard overview slots
+            // Search bar filters directory rows on the frontend
+            javafx.scene.control.TextField searchField =
+                    (javafx.scene.control.TextField) loaded.root().lookup("#staffSearchField");
+            assertNotNull(searchField);
+            searchField.setText("Kavinda");
+            assertEquals(1, loaded.controller().getStaffRoleManagementController().getDisplayedStaffCount());
+            searchField.setText("");
+            assertEquals(3, loaded.controller().getStaffRoleManagementController().getDisplayedStaffCount());
+
+            // + Add New Staff Account -> opens Staff Registration -> Back returns to Assign Role
+            Button addNewStaffBtn = (Button) loaded.root().lookup("#addNewStaffBtn");
+            assertNotNull(addNewStaffBtn);
+            addNewStaffBtn.fire();
+            assertEquals(AdminSection.REGISTER_STAFF, loaded.controller().getActiveSection());
+            Button regBackBtn = (Button) loaded.root().lookup("#backBtn");
+            assertNotNull(regBackBtn);
+            regBackBtn.fire();
+            assertEquals(AdminSection.ASSIGN_ROLE, loaded.controller().getActiveSection());
+
+            // Back button inside Staff Role & Access Management returns to Dashboard
+            Button rbacBackBtn = (Button) loaded.root().lookup("#staffRoleRoot").lookup("#backToDashboardBtn");
+            assertNotNull(rbacBackBtn);
+            rbacBackBtn.fire();
+            assertEquals(AdminSection.DASHBOARD, loaded.controller().getActiveSection());
+
+            // Non-RBAC placeholder section still uses sectionPlaceholderPane + backBtn
+            loaded.controller().navigateToSection(AdminSection.REPORTS);
+            assertEquals(AdminSection.REPORTS, loaded.controller().getActiveSection());
+            assertEquals("Enterprise Reports", sectionTitle.getText());
             backBtn.fire();
             assertEquals(AdminSection.DASHBOARD, loaded.controller().getActiveSection());
             return null;
