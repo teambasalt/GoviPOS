@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  GoviPOS Staff Role & Access Management View (Subtask 4.3 Frontend UI)
+  Reuses shared GoviPOS subheader bar, back button, section heading, and theme tokens
+  from /Styles/theme.css, /Styles/inventory.css, and /Styles/admin.css.
+-->
+<VBox fx:id="staffRoleRoot"
+      spacing="0.0"
+      maxWidth="Infinity"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.admin.presentation.StaffRoleManagementController">
+
+    <!-- ==================== SUBHEADER NAVIGATION BAR ==================== -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="64.0" prefHeight="64.0" maxHeight="64.0"
+          styleClass="supplier-subheader-bar">
+        <Button fx:id="backToDashboardBtn"
+                text="←  Back to Admin Dashboard"
+                mnemonicParsing="false"
+                onAction="#onBackToDashboard"
+                styleClass="supplier-back-btn"/>
+    </HBox>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <VBox spacing="22.0" maxWidth="Infinity" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="28.0" right="44.0" bottom="36.0" left="44.0"/>
+        </padding>
+
+        <!-- Page Title Row -->
+        <HBox alignment="CENTER_LEFT" spacing="16.0">
+            <Label text="Staff Role &amp; Access Management" styleClass="section-heading"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="addNewStaffBtn"
+                    text="+ Add New Staff Account"
+                    mnemonicParsing="false"
+                    graphicTextGap="8.0"
+                    onAction="#onAddNewStaff"
+                    styleClass="top-quick-action-btn, top-quick-action-item, rbac-add-staff-btn">
+                <graphic>
+                    <SVGPath content="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 8v6 M23 11h-6"
+                             styleClass="rbac-btn-icon"/>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <!-- Two-Column Workspace: Directory (Left) + Quick Assign (Right) -->
+        <GridPane hgap="24.0" vgap="24.0" maxWidth="Infinity">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="66.0" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="34.0" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <!-- LEFT COLUMN: Search Bar + Active Staff Personnel Directory -->
+            <VBox spacing="18.0" GridPane.columnIndex="0" GridPane.rowIndex="0" maxWidth="Infinity">
+
+                <!-- Search Bar Card -->
+                <HBox alignment="CENTER_LEFT" styleClass="rbac-surface-card, rbac-search-card">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0" HBox.hgrow="ALWAYS" styleClass="rbac-search-input-box">
+                        <SVGPath content="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35"
+                                 styleClass="rbac-search-icon"/>
+                        <TextField fx:id="staffSearchField"
+                                   promptText="Search staff by name, Employee ID, or branch..."
+                                   HBox.hgrow="ALWAYS"
+                                   styleClass="rbac-search-field"/>
+                    </HBox>
+                </HBox>
+
+                <!-- Active Staff Personnel Directory Card -->
+                <VBox spacing="0.0" styleClass="rbac-surface-card, rbac-directory-card" maxWidth="Infinity">
+
+                    <!-- Directory Card Title Strip -->
+                    <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="rbac-directory-header">
+                        <SVGPath content="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"
+                                 styleClass="rbac-directory-title-icon"/>
+                        <Label text="ACTIVE STAFF PERSONNEL DIRECTORY" styleClass="rbac-directory-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="directoryCountLabel" text="3 staff members" styleClass="rbac-directory-count"/>
+                    </HBox>
+
+                    <!-- Table Column Header Bar -->
+                    <GridPane styleClass="rbac-table-header" hgap="12.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="31.0" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="21.0" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="21.0" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="15.0" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="12.0" hgrow="NEVER"/>
+                        </columnConstraints>
+                        <Label text="STAFF MEMBER" styleClass="rbac-col-header" GridPane.columnIndex="0"/>
+                        <Label text="ASSIGNED BRANCH" styleClass="rbac-col-header" GridPane.columnIndex="1"/>
+                        <Label text="ROLE ASSIGNMENT" styleClass="rbac-col-header" GridPane.columnIndex="2"/>
+                        <Label text="LAST ACTIVITY" styleClass="rbac-col-header" GridPane.columnIndex="3"/>
+                        <Label text="ACTIONS" styleClass="rbac-col-header" GridPane.columnIndex="4" GridPane.halignment="CENTER"/>
+                    </GridPane>
+
+                    <!-- Staff Rows Container (populated by StaffRoleManagementController) -->
+                    <VBox fx:id="staffRowsContainer" spacing="0.0" maxWidth="Infinity"/>
+
+                    <!-- Empty Search State -->
+                    <VBox fx:id="emptyDirectoryBox"
+                          alignment="CENTER"
+                          spacing="6.0"
+                          visible="false"
+                          managed="false"
+                          styleClass="rbac-empty-state">
+                        <Label text="No matching staff members found" styleClass="rbac-empty-title"/>
+                        <Label text="Try adjusting your search by staff name, Employee ID, or branch." styleClass="rbac-empty-subtitle"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+
+            <!-- RIGHT COLUMN: Quick Assign Panel -->
+            <VBox spacing="18.0"
+                  GridPane.columnIndex="1"
+                  GridPane.rowIndex="0"
+                  GridPane.valignment="TOP"
+                  maxWidth="Infinity"
+                  styleClass="rbac-surface-card, rbac-quick-assign-card">
+
+                <!-- Quick Assign Header -->
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <StackPane minWidth="36.0" prefWidth="36.0" maxWidth="36.0"
+                               minHeight="36.0" prefHeight="36.0" maxHeight="36.0"
+                               styleClass="rbac-quick-icon-box">
+                        <SVGPath content="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5l-8-3z M9.5 12l1.8 1.8 3.7-3.8"
+                                 styleClass="rbac-quick-icon"/>
+                    </StackPane>
+                    <Label text="Quick Assign" styleClass="rbac-quick-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Live Guard" styleClass="rbac-live-guard-badge"/>
+                </HBox>
+
+                <!-- Select Staff Member -->
+                <VBox spacing="7.0">
+                    <Label text="Select Staff Member" styleClass="rbac-field-label"/>
+                    <ComboBox fx:id="quickAssignStaffCombo"
+                              promptText="name / ID"
+                              maxWidth="Infinity"
+                              styleClass="rbac-combo, govi-dropdown"/>
+                </VBox>
+
+                <!-- Assign New Role -->
+                <VBox spacing="7.0">
+                    <Label text="Assign New Role" styleClass="rbac-field-label"/>
+                    <ComboBox fx:id="quickAssignRoleCombo"
+                              promptText="Select role"
+                              maxWidth="Infinity"
+                              styleClass="rbac-combo, govi-dropdown"/>
+                </VBox>
+
+                <!-- Target Branch Location -->
+                <VBox spacing="7.0">
+                    <Label text="Target Branch Location" styleClass="rbac-field-label"/>
+                    <ComboBox fx:id="quickAssignBranchCombo"
+                              promptText="Select branch location"
+                              maxWidth="Infinity"
+                              styleClass="rbac-combo, govi-dropdown"/>
+                </VBox>
+
+                <!-- Primary Save & Enforce Role Assignment Button -->
+                <Button fx:id="saveRoleAssignmentBtn"
+                        text="Save &amp; Enforce Role Assignment"
+                        mnemonicParsing="false"
+                        maxWidth="Infinity"
+                        graphicTextGap="10.0"
+                        onAction="#onSaveRoleAssignment"
+                        styleClass="rbac-save-btn">
+                    <graphic>
+                        <SVGPath content="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9 12l2 2 4-4"
+                                 styleClass="rbac-save-btn-icon"/>
+                    </graphic>
+                </Button>
+
+                <!-- UI Preview Feedback Label (hidden until triggered) -->
+                <Label fx:id="quickAssignFeedbackLabel"
+                       wrapText="true"
+                       visible="false"
+                       managed="false"
+                       styleClass="rbac-preview-feedback"/>
+            </VBox>
+        </GridPane>
+    </VBox>
+</VBox>
