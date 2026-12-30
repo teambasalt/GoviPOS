@@ -1,5 +1,7 @@
 package com.govipos.admin.presentation;
 
+import com.govipos.admin.infrastructure.api.AdminStaffApiClient;
+import com.govipos.common.api.BackendApiClient;
 import java.io.IOException;
 import java.net.URL;
 import java.util.EnumMap;
@@ -223,6 +225,16 @@ public class AdminShellController {
         }
     }
 
+    public void configureBackendApiClient(BackendApiClient apiClient) {
+        if (apiClient == null) {
+            return;
+        }
+        AdminStaffApiClient adminStaffApiClient = new AdminStaffApiClient(apiClient);
+        if (staffRegistrationController != null) {
+            staffRegistrationController.setApiClient(adminStaffApiClient);
+        }
+    }
+
     public void setOnChangeRoleRequested(Consumer<String> onChangeRoleRequested) {
         this.onChangeRoleRequested = onChangeRoleRequested;
     }
@@ -345,6 +357,7 @@ public class AdminShellController {
                     ? "←  Back to Staff Role & Access Management"
                     : "←  Back to Admin Dashboard";
             staffRegistrationController.setBackButtonText(backLabel);
+            staffRegistrationController.reloadOptionsAsync();
         }
         navigateToSection(AdminSection.REGISTER_STAFF);
     }

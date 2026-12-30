@@ -844,3 +844,53 @@
     -fx-border-color: -govi-green-accent;
     -fx-text-fill: -govi-green-deep;
 }
+
+.reg-feedback-error {
+    -fx-background-color: -govi-danger-bg;
+    -fx-border-color: -govi-danger;
+    -fx-text-fill: -govi-danger-text;
+}
+
+.reg-feedback-success {
+    -fx-background-color: -govi-green-bg-soft;
+    -fx-border-color: -govi-green-accent;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.reg-generated-id-banner {
+    -fx-background-color: -govi-green-bg-tint;
+    -fx-background-radius: 10;
+    -fx-border-color: -govi-green-accent;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.2;
+    -fx-padding: 12 14 12 14;
+}
+
+.reg-generated-id-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.reg-generated-id-value {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 18px;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.reg-copy-id-btn {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 7;
+    -fx-padding: 7 14 7 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -govi-white;
+    -fx-cursor: hand;
+}
+
+.reg-copy-id-btn:hover {
+    -fx-background-color: -govi-green-hover;
+}

@@ -279,6 +279,7 @@ public class DashboardRouter {
                     sessionManager,
                     this::handleLogout
             );
+            adminCtrl.configureBackendApiClient(apiClient);
             return;
         }
 

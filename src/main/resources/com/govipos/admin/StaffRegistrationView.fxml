@@ -126,9 +126,9 @@
                     <VBox.margin>
                         <Insets bottom="18.0"/>
                     </VBox.margin>
-                    <Label text="ASSIGNED STORE BRANCH" styleClass="reg-field-label"/>
+                    <Label fx:id="branchLabel" text="ASSIGNED STORE BRANCH" styleClass="reg-field-label"/>
                     <ComboBox fx:id="assignedBranchComboBox"
-                              promptText="Piliyandala #01"
+                              promptText="Select store branch"
                               maxWidth="Infinity"
                               styleClass="reg-combo, govi-dropdown"/>
                 </VBox>
@@ -195,7 +195,7 @@
                     </VBox.margin>
                 </Button>
 
-                <!-- UI Preview Feedback Label (hidden until triggered) -->
+                <!-- Inline Validation / Status Feedback (hidden until triggered) -->
                 <Label fx:id="feedbackLabel"
                        wrapText="true"
                        visible="false"
@@ -205,6 +205,31 @@
                         <Insets top="14.0"/>
                     </VBox.margin>
                 </Label>
+
+                <!-- Auto-Generated Staff ID Banner (displayed after successful registration) -->
+                <HBox fx:id="generatedIdBanner"
+                      alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      visible="false"
+                      managed="false"
+                      styleClass="reg-generated-id-banner">
+                    <VBox.margin>
+                        <Insets top="12.0"/>
+                    </VBox.margin>
+                    <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                        <Label fx:id="generatedIdTitleLabel"
+                               text="Generated Staff ID"
+                               styleClass="reg-generated-id-title"/>
+                        <Label fx:id="generatedIdValueLabel"
+                               text="EMP-00000"
+                               styleClass="reg-generated-id-value"/>
+                    </VBox>
+                    <Button fx:id="copyStaffIdBtn"
+                            text="Copy ID"
+                            mnemonicParsing="false"
+                            onAction="#onCopyGeneratedStaffId"
+                            styleClass="reg-copy-id-btn"/>
+                </HBox>
             </VBox>
         </StackPane>
     </GridPane>
