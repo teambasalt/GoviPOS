@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  GoviPOS Staff Account Registration View (Subtask 4.3 Frontend UI)
+  50/50 split-screen registration layout matching the GoviPOS Login/Register visual language,
+  hosted inside the Admin Dashboard shell with preserved header, sidebar, and Back/Cancel navigation.
+-->
+<VBox fx:id="staffRegistrationRoot"
+      spacing="0.0"
+      maxWidth="Infinity"
+      minHeight="688.0"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.govipos.admin.presentation.StaffRegistrationController">
+
+    <!-- ==================== SUBHEADER NAVIGATION BAR ==================== -->
+    <HBox alignment="CENTER_LEFT"
+          minHeight="64.0" prefHeight="64.0" maxHeight="64.0"
+          styleClass="supplier-subheader-bar">
+        <Button fx:id="backBtn"
+                text="←  Back to Staff Role &amp; Access Management"
+                mnemonicParsing="false"
+                onAction="#onBack"
+                styleClass="supplier-back-btn"/>
+    </HBox>
+
+    <!-- ==================== 50/50 SPLIT REGISTRATION WORKSPACE ==================== -->
+    <GridPane fx:id="registrationSplitGrid"
+              maxWidth="Infinity"
+              VBox.vgrow="ALWAYS"
+              styleClass="reg-split-root">
+
+        <columnConstraints>
+            <ColumnConstraints percentWidth="48.0" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="52.0" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints minHeight="620.0" vgrow="ALWAYS"/>
+        </rowConstraints>
+
+        <!-- Left Emerald Gradient Hero Panel -->
+        <StackPane styleClass="reg-hero-panel"
+                   alignment="CENTER_LEFT"
+                   GridPane.columnIndex="0"
+                   GridPane.rowIndex="0">
+            <padding>
+                <Insets top="48.0" right="48.0" bottom="48.0" left="76.0"/>
+            </padding>
+            <Label text="Create a new account" styleClass="reg-hero-heading" wrapText="true"/>
+        </StackPane>
+
+        <!-- Right White Account Creation Form Panel -->
+        <StackPane styleClass="reg-form-panel"
+                   alignment="CENTER"
+                   GridPane.columnIndex="1"
+                   GridPane.rowIndex="0">
+            <padding>
+                <Insets top="36.0" right="48.0" bottom="36.0" left="48.0"/>
+            </padding>
+
+            <VBox maxWidth="430.0" prefWidth="430.0" fillWidth="true" alignment="CENTER_LEFT">
+
+                <!-- Form Title -->
+                <Label text="Create Account" styleClass="reg-form-heading">
+                    <VBox.margin>
+                        <Insets bottom="22.0"/>
+                    </VBox.margin>
+                </Label>
+
+                <!-- SELECT ROLE TYPE -->
+                <VBox spacing="7.0">
+                    <VBox.margin>
+                        <Insets bottom="18.0"/>
+                    </VBox.margin>
+                    <Label text="SELECT ROLE TYPE" styleClass="reg-field-label"/>
+                    <ComboBox fx:id="roleTypeComboBox"
+                              promptText="Select role"
+                              maxWidth="Infinity"
+                              styleClass="reg-combo, govi-dropdown"/>
+                </VBox>
+
+                <!-- FULL NAME & WORK EMAIL (Side by Side) -->
+                <GridPane hgap="14.0">
+                    <VBox.margin>
+                        <Insets bottom="18.0"/>
+                    </VBox.margin>
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="7.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="FULL NAME" styleClass="reg-field-label"/>
+                        <TextField fx:id="fullNameField"
+                                   promptText="sihas welihinda"
+                                   maxWidth="Infinity"
+                                   styleClass="reg-input"/>
+                    </VBox>
+
+                    <VBox spacing="7.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="WORK EMAIL" styleClass="reg-field-label"/>
+                        <TextField fx:id="workEmailField"
+                                   promptText="user@gmail.com"
+                                   maxWidth="Infinity"
+                                   styleClass="reg-input"/>
+                    </VBox>
+                </GridPane>
+
+                <!-- ASSIGNED STORE BRANCH -->
+                <VBox spacing="7.0">
+                    <VBox.margin>
+                        <Insets bottom="18.0"/>
+                    </VBox.margin>
+                    <Label text="ASSIGNED STORE BRANCH" styleClass="reg-field-label"/>
+                    <ComboBox fx:id="assignedBranchComboBox"
+                              promptText="Piliyandala #01"
+                              maxWidth="Infinity"
+                              styleClass="reg-combo, govi-dropdown"/>
+                </VBox>
+
+                <!-- PASSWORD with visibility toggle -->
+                <VBox spacing="7.0">
+                    <VBox.margin>
+                        <Insets bottom="26.0"/>
+                    </VBox.margin>
+                    <Label text="PASSWORD" styleClass="reg-field-label"/>
+                    <HBox fx:id="passwordContainer" alignment="CENTER_LEFT" styleClass="reg-password-wrapper">
+                        <StackPane HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+                            <PasswordField fx:id="passwordField"
+                                           promptText="Create strong terminal password"
+                                           maxWidth="Infinity"
+                                           onAction="#onCreateAccount"
+                                           styleClass="reg-password-inner"/>
+                            <TextField fx:id="visiblePasswordField"
+                                       promptText="Create strong terminal password"
+                                       maxWidth="Infinity"
+                                       visible="false"
+                                       managed="false"
+                                       onAction="#onCreateAccount"
+                                       styleClass="reg-password-inner"/>
+                        </StackPane>
+                        <Button fx:id="togglePasswordBtn"
+                                mnemonicParsing="false"
+                                focusTraversable="false"
+                                onAction="#onTogglePasswordVisibility"
+                                styleClass="reg-password-toggle-btn">
+                            <graphic>
+                                <SVGPath fx:id="eyeIconPath"
+                                         content="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                                         styleClass="reg-eye-icon"/>
+                            </graphic>
+                        </Button>
+                    </HBox>
+                </VBox>
+
+                <!-- Primary Submit Button -->
+                <Button fx:id="createAccountBtn"
+                        text="Create a new account"
+                        mnemonicParsing="false"
+                        maxWidth="Infinity"
+                        contentDisplay="RIGHT"
+                        graphicTextGap="10.0"
+                        onAction="#onCreateAccount"
+                        styleClass="reg-submit-btn">
+                    <graphic>
+                        <SVGPath content="M5 12h14 M13 6l6 6-6 6"
+                                 styleClass="reg-submit-arrow-icon"/>
+                    </graphic>
+                </Button>
+
+                <!-- Secondary Cancel Navigation Button -->
+                <Button fx:id="cancelBtn"
+                        text="Cancel"
+                        mnemonicParsing="false"
+                        maxWidth="Infinity"
+                        onAction="#onCancel"
+                        styleClass="reg-cancel-btn">
+                    <VBox.margin>
+                        <Insets top="10.0"/>
+                    </VBox.margin>
+                </Button>
+
+                <!-- UI Preview Feedback Label (hidden until triggered) -->
+                <Label fx:id="feedbackLabel"
+                       wrapText="true"
+                       visible="false"
+                       managed="false"
+                       styleClass="rbac-preview-feedback">
+                    <VBox.margin>
+                        <Insets top="14.0"/>
+                    </VBox.margin>
+                </Label>
+            </VBox>
+        </StackPane>
+    </GridPane>
+</VBox>
