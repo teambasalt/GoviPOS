@@ -237,3 +237,610 @@
     -fx-border-width: 1;
     -fx-padding: 24;
 }
+
+/* ==========================================================================
+   Staff Role & Access Management View (StaffRoleManagementView.fxml)
+   ========================================================================== */
+
+.rbac-add-staff-btn {
+    -fx-padding: 11 18 11 16;
+    -fx-font-size: 12.5px;
+}
+
+.rbac-btn-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-white;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
+
+.rbac-surface-card {
+    -fx-background-color: -govi-white;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0, 42, 24, 0.20), 22, 0.08, 0, 8);
+}
+
+.rbac-search-card {
+    -fx-padding: 14 16 14 16;
+}
+
+.rbac-search-input-box {
+    -fx-background-color: -govi-surface-muted;
+    -fx-background-radius: 9;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 0 14 0 14;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+}
+
+.rbac-search-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-text-muted;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
+
+.rbac-search-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-prompt-text-fill: -govi-text-muted;
+}
+
+.rbac-directory-card {
+    -fx-padding: 0;
+}
+
+.rbac-directory-header {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 14 14 0 0;
+    -fx-border-color: transparent transparent -govi-border-gray transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 20 14 20;
+}
+
+.rbac-directory-title-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-green-emerald;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
+
+.rbac-directory-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.rbac-directory-count {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.rbac-table-header {
+    -fx-background-color: -govi-surface-muted;
+    -fx-border-color: transparent transparent -govi-border-gray transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 20 12 20;
+}
+
+.rbac-col-header {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -govi-text-secondary;
+}
+
+.rbac-table-row {
+    -fx-background-color: -govi-white;
+    -fx-border-color: transparent transparent -govi-border-gray transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 20 16 20;
+}
+
+.rbac-table-row:hover {
+    -fx-background-color: -govi-green-bg-ultra;
+}
+
+.rbac-table-row-last {
+    -fx-border-width: 0;
+    -fx-background-radius: 0 0 14 14;
+}
+
+.rbac-avatar {
+    -fx-background-radius: 9999;
+}
+
+.rbac-avatar-mint {
+    -fx-background-color: -govi-green-mint-soft;
+}
+
+.rbac-avatar-gray {
+    -fx-background-color: -govi-border-input;
+}
+
+.rbac-avatar-dark {
+    -fx-background-color: -govi-green-deep;
+}
+
+.rbac-avatar-text-dark {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.rbac-avatar-text-light {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-white;
+}
+
+.rbac-staff-name {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.rbac-staff-id {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 11px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.rbac-lead-badge-icon {
+    -fx-fill: -govi-green-emerald;
+    -fx-scale-x: 0.56;
+    -fx-scale-y: 0.56;
+}
+
+.rbac-branch-text {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-body;
+}
+
+.rbac-branch-code {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+.rbac-role-pill {
+    -fx-background-radius: 7;
+    -fx-padding: 7 14 7 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11.5px;
+}
+
+.rbac-role-pill-cashier {
+    -fx-background-color: -govi-surface-pill;
+    -fx-text-fill: -govi-text-heading;
+}
+
+.rbac-role-pill-inventory {
+    -fx-background-color: -govi-green-mint-pale;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.rbac-role-pill-manager {
+    -fx-background-color: -govi-green-deep;
+    -fx-text-fill: -govi-white;
+}
+
+.rbac-activity-text {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -govi-green-emerald;
+}
+
+.rbac-activity-time {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.rbac-row-action-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 7;
+    -fx-padding: 6 7 6 7;
+    -fx-cursor: hand;
+}
+
+.rbac-row-action-btn:hover {
+    -fx-background-color: -govi-surface-pill;
+}
+
+.rbac-row-action-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-text-secondary;
+    -fx-stroke-width: 1.7;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
+
+.rbac-empty-state {
+    -fx-padding: 32 24 32 24;
+}
+
+.rbac-empty-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -govi-text-heading;
+}
+
+.rbac-empty-subtitle {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-muted;
+}
+
+/* ---------- Quick Assign Panel ---------- */
+.rbac-quick-assign-card {
+    -fx-padding: 22 22 24 22;
+}
+
+.rbac-quick-icon-box {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 10;
+}
+
+.rbac-quick-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-white;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
+}
+
+.rbac-quick-title {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 16px;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.rbac-live-guard-badge {
+    -fx-background-color: -govi-surface-muted;
+    -fx-background-radius: 6;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 4 10 4 10;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -govi-text-secondary;
+}
+
+.rbac-field-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-text-heading;
+}
+
+.rbac-combo {
+    -fx-background-color: -govi-surface-muted;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-gray;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.rbac-combo:hover {
+    -fx-border-color: -govi-green-accent;
+}
+
+.rbac-combo:focused,
+.rbac-combo:showing {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+}
+
+.rbac-combo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8 0 8;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.rbac-save-btn {
+    -fx-background-color: -govi-green-deep;
+    -fx-background-radius: 9;
+    -fx-background-insets: 0;
+    -fx-min-height: 46px;
+    -fx-pref-height: 46px;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-white;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 56, 32, 0.26), 10, 0, 0, 3);
+}
+
+.rbac-save-btn:hover {
+    -fx-background-color: -govi-green-hover;
+}
+
+.rbac-save-btn:pressed {
+    -fx-background-color: -govi-green-darkest;
+}
+
+.rbac-save-btn-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-white;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.74;
+    -fx-scale-y: 0.74;
+}
+
+.rbac-preview-feedback {
+    -fx-background-color: -govi-green-bg-soft;
+    -fx-background-radius: 8;
+    -fx-border-color: -govi-green-mint-pale;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 9 12 9 12;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+/* ==========================================================================
+   Staff Registration View (StaffRegistrationView.fxml)
+   Matches GoviPOS 50/50 Login/Register split layout with theme.css tokens
+   ========================================================================== */
+
+.reg-split-root {
+    -fx-background-color: -govi-white;
+}
+
+.reg-hero-panel {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%,
+        -govi-green-deep 0%, -govi-green-emerald 52%, -govi-green-accent 100%);
+}
+
+.reg-hero-heading {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 38px;
+    -fx-text-fill: -govi-white;
+}
+
+.reg-form-panel {
+    -fx-background-color: -govi-white;
+}
+
+.reg-form-heading {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 28px;
+    -fx-text-fill: -govi-green-deep;
+}
+
+.reg-field-label {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -govi-green-shade;
+}
+
+.reg-input {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 14 0 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-prompt-text-fill: -govi-text-muted;
+}
+
+.reg-input:hover {
+    -fx-border-color: -govi-green-accent;
+}
+
+.reg-input:focused {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+.reg-combo {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.reg-combo:hover {
+    -fx-border-color: -govi-green-accent;
+}
+
+.reg-combo:focused,
+.reg-combo:showing {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+.reg-combo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8 0 8;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -govi-text-darkest;
+}
+
+.reg-password-wrapper {
+    -fx-background-color: -govi-surface-light;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 6 0 0;
+}
+
+.reg-password-wrapper:hover {
+    -fx-border-color: -govi-green-accent;
+}
+
+.reg-password-wrapper-focused {
+    -fx-background-color: -govi-white;
+    -fx-border-color: -govi-green-emerald;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.16), 8, 0, 0, 0);
+}
+
+.reg-password-inner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0 8 0 14;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 500;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -govi-text-darkest;
+    -fx-prompt-text-fill: -govi-text-muted;
+}
+
+.reg-password-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-padding: 6 8 6 8;
+    -fx-cursor: hand;
+}
+
+.reg-password-toggle-btn:hover {
+    -fx-background-color: rgba(16, 185, 129, 0.10);
+}
+
+.reg-eye-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-green-emerald;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.80;
+    -fx-scale-y: 0.80;
+}
+
+.reg-submit-btn {
+    -fx-background-color: linear-gradient(from 0% 50% to 100% 50%,
+        -govi-green-emerald 0%, -govi-green-mid-alt 55%, -govi-green-accent 100%);
+    -fx-background-radius: 9;
+    -fx-background-insets: 0;
+    -fx-pref-height: 46px;
+    -fx-min-height: 46px;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 14px;
+    -fx-text-fill: -govi-white;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.28), 12, 0, 0, 4);
+}
+
+.reg-submit-btn:hover {
+    -fx-background-color: linear-gradient(from 0% 50% to 100% 50%,
+        -govi-green-shade 0%, -govi-green-emerald 55%, -govi-green-mid-alt 100%);
+}
+
+.reg-submit-btn:pressed {
+    -fx-background-color: -govi-green-deep;
+}
+
+.reg-submit-arrow-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -govi-white;
+    -fx-stroke-width: 2.0;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
+}
+
+.reg-cancel-btn {
+    -fx-background-color: -govi-surface-muted;
+    -fx-background-radius: 9;
+    -fx-background-insets: 0;
+    -fx-border-color: -govi-border-input;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-pref-height: 40px;
+    -fx-min-height: 40px;
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 600;
+    -fx-font-size: 13px;
+    -fx-text-fill: -govi-text-body;
+    -fx-cursor: hand;
+}
+
+.reg-cancel-btn:hover {
+    -fx-background-color: -govi-surface-pill;
+    -fx-border-color: -govi-green-accent;
+    -fx-text-fill: -govi-green-deep;
+}

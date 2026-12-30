@@ -1,11 +1,14 @@
 package com.govipos.admin.presentation;
 
+import java.io.IOException;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -32,6 +35,9 @@ import javafx.scene.shape.SVGPath;
  * sidebar toggled via the hamburger button.
  */
 public class AdminShellController {
+
+    public static final String STAFF_ROLE_MANAGEMENT_FXML = "/com/govipos/admin/StaffRoleManagementView.fxml";
+    public static final String STAFF_REGISTRATION_FXML = "/com/govipos/admin/StaffRegistrationView.fxml";
 
     private static final String HAMBURGER_OPEN_CLASS = "admin-hamburger-btn-open";
     private static final String NAV_ACTIVE_CLASS = "admin-nav-btn-active";
@@ -118,7 +124,10 @@ public class AdminShellController {
     private boolean sidebarVisible = false;
     private boolean onlineStatus = true;
     private AdminSection activeSection = AdminSection.DASHBOARD;
+    private AdminSection registrationReturnSection = AdminSection.DASHBOARD;
     private Node activeCustomView;
+    private StaffRoleManagementController staffRoleManagementController;
+    private StaffRegistrationController staffRegistrationController;
 
     private String adminFullName = "System Admin";
     private String adminRoleLabel = "Administrator";
@@ -138,6 +147,7 @@ public class AdminShellController {
         setAdminIdentity(adminFullName, adminRoleLabel, adminStaffId);
         buildChangeRoleContextMenu();
         buildProfileContextMenu();
+        initializeBuiltInSectionViews();
         navigateToSection(AdminSection.DASHBOARD);
     }
 
@@ -259,6 +269,9 @@ public class AdminShellController {
         }
 
         updateActiveNavHighlight(section);
+        if (workspaceScrollPane != null) {
+            workspaceScrollPane.setVvalue(0.0);
+        }
     }
 
     // --- Sidebar Dropdown Group Toggles ---
@@ -312,12 +325,81 @@ public class AdminShellController {
 
     @FXML
     public void onSelectRegisterStaff() {
-        navigateToSection(AdminSection.REGISTER_STAFF);
+        openRegisterStaffFrom(AdminSection.DASHBOARD);
     }
 
     @FXML
     public void onSelectAssignRole() {
         navigateToSection(AdminSection.ASSIGN_ROLE);
+    }
+
+    @FXML
+    public void onAssignRoleCardClicked() {
+        navigateToSection(AdminSection.ASSIGN_ROLE);
+    }
+
+    public void openRegisterStaffFrom(AdminSection returnSection) {
+        this.registrationReturnSection = returnSection == null ? AdminSection.DASHBOARD : returnSection;
+        if (staffRegistrationController != null) {
+            String backLabel = this.registrationReturnSection == AdminSection.ASSIGN_ROLE
+                    ? "←  Back to Staff Role & Access Management"
+                    : "←  Back to Admin Dashboard";
+            staffRegistrationController.setBackButtonText(backLabel);
+        }
+        navigateToSection(AdminSection.REGISTER_STAFF);
+    }
+
+    public StaffRoleManagementController getStaffRoleManagementController() {
+        return staffRoleManagementController;
+    }
+
+    public StaffRegistrationController getStaffRegistrationController() {
+        return staffRegistrationController;
+    }
+
+    private void initializeBuiltInSectionViews() {
+        loadStaffRoleManagementView();
+        loadStaffRegistrationView();
+    }
+
+    private void loadStaffRoleManagementView() {
+        URL fxmlUrl = getClass().getResource(STAFF_ROLE_MANAGEMENT_FXML);
+        if (fxmlUrl == null) {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(fxmlUrl);
+            Node view = loader.load();
+            StaffRoleManagementController controller = loader.getController();
+            if (controller != null) {
+                controller.setOnBackToDashboard(() -> navigateToSection(AdminSection.DASHBOARD));
+                controller.setOnAddNewStaff(() -> openRegisterStaffFrom(AdminSection.ASSIGN_ROLE));
+                this.staffRoleManagementController = controller;
+            }
+            customSectionViews.put(AdminSection.ASSIGN_ROLE, view);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to load " + STAFF_ROLE_MANAGEMENT_FXML, ex);
+        }
+    }
+
+    private void loadStaffRegistrationView() {
+        URL fxmlUrl = getClass().getResource(STAFF_REGISTRATION_FXML);
+        if (fxmlUrl == null) {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(fxmlUrl);
+            Node view = loader.load();
+            StaffRegistrationController controller = loader.getController();
+            if (controller != null) {
+                controller.setOnBack(() -> navigateToSection(registrationReturnSection));
+                controller.setOnCancel(() -> navigateToSection(registrationReturnSection));
+                this.staffRegistrationController = controller;
+            }
+            customSectionViews.put(AdminSection.REGISTER_STAFF, view);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to load " + STAFF_REGISTRATION_FXML, ex);
+        }
     }
 
     @FXML

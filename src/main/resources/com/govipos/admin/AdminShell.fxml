@@ -405,6 +405,7 @@
                             <!-- Card Slot 2: Assign Role & User Accounts -->
                             <VBox fx:id="assignRoleCardSlot"
                                   spacing="12.0"
+                                  onMouseClicked="#onAssignRoleCardClicked"
                                   GridPane.columnIndex="1"
                                   styleClass="action-card, admin-card-padding">
                                 <Label text="Assign Role" styleClass="action-card-title"/>
