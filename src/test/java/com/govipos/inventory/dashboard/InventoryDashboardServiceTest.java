@@ -9,8 +9,14 @@ import com.govipos.inventory.domain.model.InventoryAction;
 import com.govipos.inventory.domain.model.InventoryBatch;
 import com.govipos.inventory.domain.model.InventoryBatch.BatchStatus;
 import com.govipos.inventory.domain.model.WarehouseSummary;
+import com.govipos.inventory.infrastructure.api.InventorySummaryApiClient;
+import com.govipos.inventory.infrastructure.api.InventorySummaryApiClient.BatchRecord;
 import com.govipos.inventory.presentation.InventorySessionContext;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,28 +26,65 @@ class InventoryDashboardServiceTest {
 
     @BeforeEach
     void setUp() {
-        dashboardService = new InventoryDashboardService();
+        dashboardService = new InventoryDashboardService(
+                () -> CompletableFuture.completedFuture(new WarehouseSummary(12, 2, 1, true))
+        );
     }
 
     @Test
-    void loadsDefaultWarehouseSummaryAndUpdatesSessionContext() throws Exception {
+    void loadsEmptyInitialSummaryAndAppliesAsyncDatabaseSummary() throws Exception {
         InventorySessionContext context = new InventorySessionContext();
-        WarehouseSummary summary = dashboardService.loadWarehouseSummary(context);
+        WarehouseSummary initial = dashboardService.loadWarehouseSummary(context);
 
-        assertEquals(1420, summary.activeBatches());
-        assertEquals(3, summary.lowCountAlerts());
-        assertEquals(2, summary.expiredBatches());
-        assertTrue(summary.needsPurchaseOrder());
+        assertEquals(0, initial.activeBatches());
+        assertEquals(0, initial.lowCountAlerts());
+        assertEquals(0, initial.expiredBatches());
+        assertFalse(initial.needsPurchaseOrder());
 
-        assertEquals("1,420", InventoryDashboardService.formatCount(context.getActiveBatchesCount()));
-        assertEquals("3", InventoryDashboardService.formatCount(context.getLowCountAlerts()));
-        assertEquals("2", InventoryDashboardService.formatCount(context.getExpiredBatchesCount()));
+        WarehouseSummary fetched = dashboardService.fetchWarehouseSummaryAsync().get();
+        dashboardService.updateWarehouseSummary(context, fetched);
 
-        WarehouseSummary updated = new WarehouseSummary(1500, 0, 1, false);
-        dashboardService.updateWarehouseSummary(context, updated);
-        assertEquals(1500, context.getActiveBatchesCount());
-        assertEquals(0, context.getLowCountAlerts());
+        assertEquals(12, context.getActiveBatchesCount());
+        assertEquals(2, context.getLowCountAlerts());
         assertEquals(1, context.getExpiredBatchesCount());
+        assertEquals("12", InventoryDashboardService.formatCount(context.getActiveBatchesCount()));
+    }
+
+    @Test
+    void fallsBackToEmptySummaryWhenBackendFails() throws Exception {
+        InventoryDashboardService failingService = new InventoryDashboardService(
+                () -> CompletableFuture.failedFuture(new IllegalStateException("Backend offline"))
+        );
+        WarehouseSummary summary = failingService.fetchWarehouseSummaryAsync().get();
+        assertEquals(0, summary.activeBatches());
+        assertEquals(0, summary.lowCountAlerts());
+        assertEquals(0, summary.expiredBatches());
+        assertFalse(summary.needsPurchaseOrder());
+    }
+
+    @Test
+    void computesActiveLowStockAndExpiredBatchCountsCorrectly() {
+        LocalDate today = LocalDate.of(2026, 12, 30);
+        Map<Integer, BigDecimal> minQuantities = Map.of(
+                1, new BigDecimal("10"),
+                2, new BigDecimal("20")
+        );
+        List<BatchRecord> batches = List.of(
+                // Product 1: qty 5 < min 10 (low), expired yesterday
+                new BatchRecord(1, new BigDecimal("5"), LocalDate.of(2026, 12, 29)),
+                // Product 1: qty 10 == min 10 (not less than min), expires today (not passed)
+                new BatchRecord(1, new BigDecimal("10"), LocalDate.of(2026, 12, 30)),
+                // Product 2: qty 15 < min 20 (low), expires in future
+                new BatchRecord(2, new BigDecimal("15"), LocalDate.of(2027, 3, 1)),
+                // Product 2: qty 50 >= min 20 (ok), expires in future
+                new BatchRecord(2, new BigDecimal("50"), LocalDate.of(2027, 6, 15))
+        );
+
+        WarehouseSummary summary = InventorySummaryApiClient.computeSummary(batches, minQuantities, today);
+        assertEquals(4, summary.activeBatches());
+        assertEquals(2, summary.lowCountAlerts());
+        assertEquals(1, summary.expiredBatches());
+        assertTrue(summary.needsPurchaseOrder());
     }
 
     @Test

@@ -645,16 +645,6 @@
     -fx-font-size: 12px;
 }
 
-.grn-markup-badge {
-    -fx-background-color: -govi-green-bg-tint;
-    -fx-background-radius: 6;
-    -fx-padding: 2 8 2 8;
-    -fx-font-family: sans-serif;
-    -fx-font-weight: 700;
-    -fx-font-size: 10px;
-    -fx-text-fill: -govi-green-shade;
-}
-
 .grn-line-total-box {
     -fx-background-color: -govi-green-deep;
     -fx-background-radius: 8;
@@ -718,4 +708,264 @@
     -fx-font-weight: 700;
     -fx-font-size: 20px;
     -fx-text-fill: -govi-green-deep;
+}
+
+/* ============================================================================
+   All Product Details Screen
+   ============================================================================ */
+.details-page-container {
+    -fx-background-color: transparent;
+}
+
+.details-summary-card {
+    -fx-background-color: linear-gradient(to right, #00472F, #006C49);
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 56, 36, 0.14), 16, 0.0, 0, 4);
+}
+
+.details-header-title {
+    -fx-font-family: "Space Grotesk Bold", "Inter Bold", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 26px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.details-summary-caption {
+    -fx-font-family: sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(255, 255, 255, 0.72);
+}
+
+.details-summary-value {
+    -fx-font-family: "Space Grotesk Bold", "Inter Bold", sans-serif;
+    -fx-font-weight: 700;
+    -fx-font-size: 22px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.details-summary-divider {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+
+.details-table-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: #E2E8E5;
+    -fx-border-width: 1;
+    -fx-border-radius: 14;
+}
+
+.details-toolbar {
+    -fx-border-color: transparent transparent #EEF2F0 transparent;
+    -fx-border-width: 1;
+}
+
+.details-search-box {
+    -fx-background-color: #F6F8F7;
+    -fx-background-radius: 8;
+    -fx-border-color: #DCE3DF;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 0 12 0 12;
+}
+
+.details-search-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-text-fill: #17201C;
+    -fx-prompt-text-fill: #7B8680;
+}
+
+.details-ctrlk-hint {
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #7B8680;
+}
+
+.details-filter-pill {
+    -fx-background-color: #ECF7F2;
+    -fx-background-radius: 8;
+    -fx-padding: 0 8 0 12;
+}
+
+.details-filter-prefix {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #005C3D;
+}
+
+.details-filter-combo {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.details-matching-count {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #4B5751;
+    -fx-padding: 0 0 0 4;
+}
+
+.details-error-banner {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: #FECACA;
+    -fx-border-width: 1 0 1 0;
+}
+
+.details-error-text {
+    -fx-text-fill: #991B1B;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.details-retry-btn {
+    -fx-background-color: #991B1B;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 6;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-cursor: hand;
+}
+
+.details-table {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.details-table .column-header-background {
+    -fx-background-color: #F3F5F4;
+}
+
+.details-table .column-header {
+    -fx-background-color: #F3F5F4;
+    -fx-border-color: transparent transparent #E2E8E5 transparent;
+    -fx-border-width: 1;
+    -fx-padding: 10 8 10 8;
+}
+
+.details-table .column-header .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #525E58;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.details-table .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #F0F3F1 transparent;
+    -fx-border-width: 1;
+    -fx-cell-size: 40px;
+}
+
+.details-batch-no-cell {
+    -fx-text-fill: #006C49;
+    -fx-font-weight: 700;
+}
+
+.details-qty-pill-ok {
+    -fx-background-color: #E3F5EC;
+    -fx-text-fill: #006C49;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.details-qty-pill-low {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.details-exp-normal {
+    -fx-text-fill: #1F2937;
+    -fx-font-size: 12px;
+}
+
+.details-exp-soon {
+    -fx-text-fill: #B45309;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.details-exp-expired {
+    -fx-text-fill: #B91C1C;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.details-edit-icon-btn {
+    -fx-background-color: #ECF7F2;
+    -fx-background-radius: 6;
+    -fx-padding: 5 7 5 7;
+    -fx-cursor: hand;
+}
+
+.details-edit-icon-btn:hover {
+    -fx-background-color: #D5EFE3;
+}
+
+.details-loading-overlay {
+    -fx-background-color: rgba(255, 255, 255, 0.78);
+}
+
+.details-state-text {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #525E58;
+}
+
+.details-footer {
+    -fx-border-color: #EEF2F0 transparent transparent transparent;
+    -fx-border-width: 1;
+}
+
+.details-showing-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #525E58;
+}
+
+.details-page-size-combo {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DCE3DF;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.details-page-nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #374151;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.details-page-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #374151;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.details-page-btn-active {
+    -fx-background-color: #006C49;
+    -fx-text-fill: #FFFFFF;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-cursor: hand;
 }

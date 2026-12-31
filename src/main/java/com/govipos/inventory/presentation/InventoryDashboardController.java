@@ -5,6 +5,7 @@ import com.govipos.inventory.domain.model.InventoryAction;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -34,6 +35,7 @@ public class InventoryDashboardController {
     @FXML private Circle ribbonGlowRight;
     @FXML private Ellipse ribbonGlowCenter;
 
+    @FXML private StackPane activeBatchesCard;
     @FXML private Label activeBatchesValueLabel;
     @FXML private Label lowCountValueLabel;
     @FXML private StackPane needsPoBadge;
@@ -75,6 +77,11 @@ public class InventoryDashboardController {
 
         this.dashboardService.loadWarehouseSummary(this.sessionContext);
         updateStatsLabels();
+        this.dashboardService.fetchWarehouseSummaryAsync()
+                .thenAccept(summary -> Platform.runLater(() -> {
+                    this.dashboardService.updateWarehouseSummary(this.sessionContext, summary);
+                    updateStatsLabels();
+                }));
     }
 
     private void updateStatsLabels() {
@@ -179,6 +186,13 @@ public class InventoryDashboardController {
         TranslateTransition slide = new TranslateTransition(Duration.millis(450), node);
         slide.setToY(0.0);
         new ParallelTransition(fade, slide).play();
+    }
+
+    @FXML
+    private void onOpenAllProductDetails() {
+        if (dashboardService != null && sessionContext != null) {
+            dashboardService.selectAction(sessionContext, InventoryAction.ALL_PRODUCT_DETAILS);
+        }
     }
 
     @FXML

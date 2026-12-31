@@ -84,14 +84,18 @@
                 </padding>
 
                 <!-- Card 1: Active batches (Node 2:3048) -->
-                <StackPane HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0" maxWidth="Infinity" styleClass="stat-card">
+                <StackPane fx:id="activeBatchesCard"
+                           HBox.hgrow="ALWAYS" minWidth="0.0" prefWidth="0.0" maxWidth="Infinity"
+                           onMouseClicked="#onOpenAllProductDetails"
+                           style="-fx-cursor: hand;"
+                           styleClass="stat-card">
                     <VBox spacing="0.0">
                         <Label text="ACTIVE BATCHES" minHeight="16.0" styleClass="stat-caption"/>
                         <HBox alignment="BASELINE_LEFT" spacing="8.0" minHeight="40.0">
                             <VBox.margin>
                                 <Insets top="8.0"/>
                             </VBox.margin>
-                            <Label fx:id="activeBatchesValueLabel" text="1,420" minHeight="40.0" styleClass="stat-value"/>
+                            <Label fx:id="activeBatchesValueLabel" text="0" minHeight="40.0" styleClass="stat-value"/>
                         </HBox>
                     </VBox>
                 </StackPane>
@@ -104,7 +108,7 @@
                             <VBox.margin>
                                 <Insets top="8.0"/>
                             </VBox.margin>
-                            <Label fx:id="lowCountValueLabel" text="3" minHeight="40.0" styleClass="stat-value"/>
+                            <Label fx:id="lowCountValueLabel" text="0" minHeight="40.0" styleClass="stat-value"/>
                             <StackPane fx:id="needsPoBadge" maxHeight="-Infinity" styleClass="needs-po-badge">
                                 <Label text="Needs PO" styleClass="needs-po-text"/>
                             </StackPane>
@@ -120,7 +124,7 @@
                             <VBox.margin>
                                 <Insets top="8.0"/>
                             </VBox.margin>
-                            <Label fx:id="expiredBatchesValueLabel" text="2" minHeight="40.0" styleClass="stat-value"/>
+                            <Label fx:id="expiredBatchesValueLabel" text="0" minHeight="40.0" styleClass="stat-value"/>
                         </HBox>
                     </VBox>
                 </StackPane>

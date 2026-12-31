@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models import Batch, Category, Grn, Product, StockMovement, Supplier
 from app.schemas import (
     CategoryResponse,
+    GrnBatchResponse,
     GrnCreate,
     GrnResponse,
     ProductCreate,
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
 categories_router = APIRouter(prefix="/categories", tags=["Categories"])
 products_router = APIRouter(prefix="/products", tags=["Products"])
 grns_router = APIRouter(prefix="/grns", tags=["GRN"])
+batches_router = APIRouter(prefix="/batches", tags=["Batches"])
 
 
 @router.get(
@@ -251,3 +253,12 @@ def create_grn(payload: GrnCreate, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to save GRN. All changes were rolled back.",
         )
+
+
+@batches_router.get(
+    "",
+    response_model=list[GrnBatchResponse],
+    summary="List all inventory batches",
+)
+def list_batches(db: Session = Depends(get_db)):
+    return list(db.scalars(select(Batch).order_by(Batch.id)))

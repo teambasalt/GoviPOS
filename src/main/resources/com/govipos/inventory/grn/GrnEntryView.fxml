@@ -162,7 +162,7 @@
             </VBox>
         </HBox>
 
-        <!-- Row 2: Qty + Unit, Unit Cost, Unit Sale Price + Markup, Line Total, Add Item -->
+        <!-- Row 2: Qty + Unit, Unit Cost, Unit Sale Price, Line Total, Add Item -->
         <HBox spacing="14.0" alignment="BOTTOM_LEFT">
             <VBox spacing="5.0" prefWidth="185.0">
                 <Label text="5. QTY &amp; UNIT *" styleClass="supplier-field-label"/>
@@ -170,10 +170,11 @@
                       minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
                       styleClass="supplier-input-box">
                     <TextField fx:id="qtyField"
-                               promptText="e.g., 40"
+                               promptText="e.g.40"
+                               minWidth="0.0" prefWidth="0.0"
                                HBox.hgrow="ALWAYS"
                                styleClass="supplier-text-input"/>
-                    <Label fx:id="unitSuffixLabel" text="unit" styleClass="item-currency-prefix"/>
+                    <Label fx:id="unitSuffixLabel" text="unit" minWidth="-Infinity" styleClass="item-currency-prefix"/>
                 </HBox>
             </VBox>
 
@@ -182,26 +183,24 @@
                 <HBox fx:id="costInputBox" alignment="CENTER_LEFT" spacing="6.0"
                       minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
                       styleClass="supplier-input-box">
-                    <Label text="Rs." styleClass="item-currency-prefix"/>
+                    <Label text="Rs." minWidth="-Infinity" styleClass="item-currency-prefix"/>
                     <TextField fx:id="costPriceField"
                                promptText="0.00"
+                               minWidth="0.0" prefWidth="0.0"
                                HBox.hgrow="ALWAYS"
                                styleClass="supplier-text-input"/>
                 </HBox>
             </VBox>
 
             <VBox spacing="5.0" prefWidth="210.0">
-                <HBox alignment="CENTER_LEFT" spacing="6.0">
-                    <Label text="7. SALE PRICE (RS.) *" styleClass="supplier-field-label"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="markupBadgeLabel" text="MARKUP: 0.0%" styleClass="grn-markup-badge"/>
-                </HBox>
+                <Label text="7. SALE PRICE (RS.) *" styleClass="supplier-field-label"/>
                 <HBox fx:id="saleInputBox" alignment="CENTER_LEFT" spacing="6.0"
                       minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
                       styleClass="supplier-input-box">
-                    <Label text="Rs." styleClass="item-currency-prefix"/>
+                    <Label text="Rs." minWidth="-Infinity" styleClass="item-currency-prefix"/>
                     <TextField fx:id="salePriceField"
                                promptText="0.00"
+                               minWidth="0.0" prefWidth="0.0"
                                HBox.hgrow="ALWAYS"
                                styleClass="supplier-text-input"/>
                 </HBox>
@@ -256,11 +255,11 @@
                    styleClass="grn-items-table">
             <columns>
                 <TableColumn fx:id="colProduct" text="ITEM DESCRIPTION" prefWidth="240.0"/>
-                <TableColumn fx:id="colBatch" text="BATCH / LOT #" prefWidth="120.0"/>
+                <TableColumn fx:id="colBatch" text="BATCH #" prefWidth="120.0"/>
                 <TableColumn fx:id="colDates" text="MFG / EXPIRY" prefWidth="150.0"/>
                 <TableColumn fx:id="colQty" text="QTY" prefWidth="95.0"/>
                 <TableColumn fx:id="colCost" text="UNIT COST (RS.)" prefWidth="115.0"/>
-                <TableColumn fx:id="colSale" text="SALE / MARKUP" prefWidth="135.0"/>
+                <TableColumn fx:id="colSale" text="SALE PRICE (RS)" prefWidth="135.0"/>
                 <TableColumn fx:id="colTotal" text="LINE TOTAL (RS.)" prefWidth="125.0"/>
                 <TableColumn fx:id="colActions" text="ACTION" prefWidth="90.0"/>
             </columns>

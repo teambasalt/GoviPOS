@@ -61,7 +61,6 @@ public class GrnEntryController {
     @FXML private Label unitSuffixLabel;
     @FXML private TextField costPriceField;
     @FXML private TextField salePriceField;
-    @FXML private Label markupBadgeLabel;
     @FXML private Label lineTotalLabel;
     @FXML private Button addItemBtn;
     @FXML private Label itemErrorLabel;
@@ -253,9 +252,7 @@ public class GrnEntryController {
                 c.getValue().qtyReceived().stripTrailingZeros().toPlainString()
                         + " " + c.getValue().product().unit()));
         colCost.setCellValueFactory(c -> new SimpleStringProperty(MONEY_FMT.format(c.getValue().costPrice())));
-        colSale.setCellValueFactory(c -> new SimpleStringProperty(
-                MONEY_FMT.format(c.getValue().salePrice())
-                        + " (+" + c.getValue().markupPercent().toPlainString() + "%)"));
+        colSale.setCellValueFactory(c -> new SimpleStringProperty(MONEY_FMT.format(c.getValue().salePrice())));
         colTotal.setCellValueFactory(c -> new SimpleStringProperty(MONEY_FMT.format(c.getValue().lineTotal())));
 
         colActions.setCellFactory(col -> new TableCell<>() {
@@ -309,10 +306,6 @@ public class GrnEntryController {
 
         if (lineTotalLabel != null) {
             lineTotalLabel.setText("Rs. " + MONEY_FMT.format(GrnService.calculateLineTotal(qty, cost)));
-        }
-        if (markupBadgeLabel != null) {
-            BigDecimal markup = GrnService.calculateMarkupPercent(cost, sale);
-            markupBadgeLabel.setText("MARKUP: " + markup.toPlainString() + "%");
         }
 
         List<String> warnings = new ArrayList<>();

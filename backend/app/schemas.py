@@ -372,3 +372,72 @@ class GrnResponse(BaseModel):
     received_date: date
     created_at: datetime
     batches: list[GrnBatchResponse]
+
+
+class BatchSummaryResponse(BaseModel):
+    """Summary counts of active batches (qty_remaining > 0)."""
+
+    total_batches: int
+    low_stock_batches: int
+    expired_batches: int
+
+
+class BatchDetailItemResponse(BaseModel):
+    """Single active batch row for the All Product Details table."""
+
+    id: int
+    batch_no: str
+    item_name: str
+    category: str
+    category_id: int
+    qty_received: Decimal
+    qty_remaining: Decimal
+    unit: str
+    min_quantity: Decimal
+    mfg_date: date | None
+    expiry_date: date | None
+    cost_price: Decimal
+    sale_price: Decimal
+    is_low_stock: bool
+
+
+class BatchPageResponse(BaseModel):
+    """Paginated active batch list response."""
+
+    items: list[BatchDetailItemResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class BatchUpdateRequest(BaseModel):
+    """Request schema for editing batch metadata (quantity cannot be edited directly)."""
+
+    batch_no: str
+    mfg_date: date | None = None
+    expiry_date: date | None = None
+    sale_price: Decimal
+
+    @field_validator("batch_no")
+    @classmethod
+    def validate_batch_no(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Batch number is required.")
+        if len(cleaned) > 100:
+            raise ValueError("Batch number must be 100 characters or fewer.")
+        return cleaned
+
+    @field_validator("sale_price")
+    @classmethod
+    def validate_sale_price(cls, value: Decimal) -> Decimal:
+        if value < Decimal("0"):
+            raise ValueError("Sale price cannot be negative.")
+        return value
+
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.mfg_date is not None and self.expiry_date is not None:
+            if self.expiry_date <= self.mfg_date:
+                raise ValueError("Expiry date must be after manufacturing date.")
+        return self
