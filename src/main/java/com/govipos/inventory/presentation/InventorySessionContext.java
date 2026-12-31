@@ -23,11 +23,11 @@ public final class InventorySessionContext implements InventorySessionPort {
     private final StringProperty officerRole =
             new SimpleStringProperty("Inventory Officer");
     private final IntegerProperty activeBatchesCount =
-            new SimpleIntegerProperty(1420);
+            new SimpleIntegerProperty(0);
     private final IntegerProperty lowCountAlerts =
-            new SimpleIntegerProperty(3);
+            new SimpleIntegerProperty(0);
     private final IntegerProperty expiredBatchesCount =
-            new SimpleIntegerProperty(2);
+            new SimpleIntegerProperty(0);
     private final ObjectProperty<InventoryAction> currentAction =
             new SimpleObjectProperty<>(InventoryAction.DASHBOARD);
 

@@ -4,6 +4,7 @@ import com.govipos.inventory.application.service.AddItemService;
 import com.govipos.inventory.application.service.AddSupplierService;
 import com.govipos.inventory.application.service.GrnService;
 import com.govipos.inventory.application.service.InventoryDashboardService;
+import com.govipos.inventory.application.service.ProductDetailsService;
 import com.govipos.inventory.domain.model.InventoryAction;
 import com.govipos.inventory.infrastructure.api.GrnApiClient;
 import com.govipos.inventory.infrastructure.api.ProductApiClient;
@@ -45,6 +46,7 @@ public class InventoryShellController {
     private final AddItemService addItemService = new AddItemService(new ProductApiClient());
     private final AddSupplierService addSupplierService = new AddSupplierService(new SupplierApiClient());
     private final GrnService grnService = new GrnService(new GrnApiClient());
+    private final ProductDetailsService productDetailsService = new ProductDetailsService();
 
     private boolean isDashboardLoaded = false;
 
@@ -59,7 +61,8 @@ public class InventoryShellController {
     private void applyCurrentActionView(InventoryAction action) {
         if (action == InventoryAction.ADD_NEW_SUPPLIER
                 || action == InventoryAction.ADD_NEW_ITEM
-                || action == InventoryAction.ADD_GRN) {
+                || action == InventoryAction.ADD_GRN
+                || action == InventoryAction.ALL_PRODUCT_DETAILS) {
             isDashboardLoaded = false;
             if (centerScrollPane != null) {
                 centerScrollPane.setFitToHeight(false);
@@ -71,6 +74,8 @@ public class InventoryShellController {
                 loadAddNewItemModule();
             } else if (action == InventoryAction.ADD_GRN) {
                 loadAddGrnModule();
+            } else if (action == InventoryAction.ALL_PRODUCT_DETAILS) {
+                loadAllProductDetailsModule();
             } else {
                 loadAddNewSupplierModule();
             }
@@ -117,6 +122,19 @@ public class InventoryShellController {
             setDashboardContent(view);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load GrnEntryView.fxml", e);
+        }
+    }
+
+    private void loadAllProductDetailsModule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/govipos/inventory/details/AllProductDetailsView.fxml"));
+            Node view = loader.load();
+            AllProductDetailsController controller = loader.getController();
+            controller.init(productDetailsService);
+            setDashboardContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load AllProductDetailsView.fxml", e);
         }
     }
 
@@ -189,7 +207,8 @@ public class InventoryShellController {
                 return;
             }
             InventoryAction currentAction = sessionContext.getCurrentAction();
-            boolean isGrnView = currentAction == InventoryAction.ADD_GRN;
+            boolean isGrnView = currentAction == InventoryAction.ADD_GRN
+                    || currentAction == InventoryAction.ALL_PRODUCT_DETAILS;
             boolean isFormView = currentAction == InventoryAction.ADD_NEW_SUPPLIER
                     || currentAction == InventoryAction.ADD_NEW_ITEM
                     || isGrnView;

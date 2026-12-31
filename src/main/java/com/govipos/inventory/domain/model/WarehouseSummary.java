@@ -9,7 +9,7 @@ public record WarehouseSummary(
         int expiredBatches,
         boolean needsPurchaseOrder
 ) {
-    public static WarehouseSummary defaultSummary() {
-        return new WarehouseSummary(1420, 3, 2, true);
+    public static WarehouseSummary empty() {
+        return new WarehouseSummary(0, 0, 0, false);
     }
 }
